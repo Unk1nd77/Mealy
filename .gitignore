@@ -31,11 +31,7 @@ override.tf.json
 !*.tfvars.example
 !*.hcl.example
 
-outputs/*
-scripts/*
-
-docs/*
-!docs/agentic-only/
+outputs/
 
 
 # Node / Astro frontend

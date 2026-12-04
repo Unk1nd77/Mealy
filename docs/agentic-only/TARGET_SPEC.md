@@ -41,10 +41,8 @@ Use case загружает единый profile snapshot и формирует 
 
 ## Публичный контракт и переход
 
-API должен иметь один agreed request/status/result contract. Текущие consumers используют `agent_cli`, `llm_direct`, demo endpoints и task polling. Их изменение проводится вместе с frontend и negative tests; не удалять поля/маршруты по отсутствию статических imports.
-
-После release gate Requirement 10 исторической спецификации (false → pipeline) заменяется agentic-only dispatch. Rollback означает возврат проверенного предыдущего deployment/commit, а не автоматический fallback на менее защищённый режим внутри запроса. До этого gate конфигурация production не меняется.
+Сделано 23.09.2026: API и Celery принимают только режим `agentic`, маршруты и поля `agent_cli`, `llm_direct` и demo удалены вместе с прежним pipeline. Откат — возврат к проверенному предыдущему коммиту, а не запасной режим внутри запроса.
 
 ## Acceptance gate
 
-Доказаны two-user authorization (включая тёплый cache, task poll, exports и mutations), tampered nutrients, isolation, day/week/boundary days, malformed provider replies, exhausted budgets, duplicate delivery, publish/commit failures, DB rollback/readback и metadata preservation. Backend/frontend suites, build, Ruff и migration checks проходят либо имеют явно изолированный согласованный baseline debt; старые 84 TS errors не объявляются новым PASS. Live LLM cost/quality experiment требует отдельного бюджета; deterministic mock run измеряет correctness, но не реальную стоимость/качество модели.
+Доказаны two-user authorization (включая тёплый cache, task poll, exports и mutations), tampered nutrients, isolation, day/week/boundary days, malformed provider replies, exhausted budgets, duplicate delivery, publish/commit failures, DB rollback/readback и metadata preservation. Backend/frontend suites, build, Ruff, tsc и migration checks проходят (на 04.12.2026 выполнено). Live LLM cost/quality experiment требует отдельного бюджета; deterministic mock run измеряет correctness, но не реальную стоимость/качество модели.
