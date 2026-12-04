@@ -1,40 +1,37 @@
-import type { FormEvent } from "react";
+import type { FormEvent } from "react"
 
-import type { MealyCommands, MealyCore } from "../controller/useMealyCommands";
-import { useText } from "../text";
-import { StepBody, type OnboardingCore } from "./onboardingSteps";
+import type { MealyCommands, MealyCore } from "../controller/useMealyCommands"
+import { useText } from "../text"
+import { type OnboardingCore, StepBody } from "./onboardingSteps"
 
 type OnboardingCommands = Pick<
   MealyCommands,
-  | "createUserAndGenerate"
-  | "goToNextStep"
-  | "goToPreviousStep"
-  | "loginExistingUser"
->;
+  "createUserAndGenerate" | "goToNextStep" | "goToPreviousStep" | "loginExistingUser"
+>
 type OnboardingShellCore = OnboardingCore &
-  Pick<MealyCore, "isWorking" | "onboardingSteps" | "patch">;
+  Pick<MealyCore, "isWorking" | "onboardingSteps" | "patch">
 
 export function OnboardingScreen({
   commands,
   core,
 }: {
-  commands: OnboardingCommands;
-  core: OnboardingShellCore;
+  commands: OnboardingCommands
+  core: OnboardingShellCore
 }) {
-  const canGoBack = core.authMode === "register" && core.onboardingStep > 1;
-  const { t } = useText();
+  const canGoBack = core.authMode === "register" && core.onboardingStep > 1
+  const { t } = useText()
 
   function handleSubmit(event: FormEvent) {
     if (core.authMode === "login") {
-      void commands.loginExistingUser(event);
-      return;
+      void commands.loginExistingUser(event)
+      return
     }
     if (core.onboardingStep < core.onboardingSteps) {
-      event.preventDefault();
-      commands.goToNextStep();
-      return;
+      event.preventDefault()
+      commands.goToNextStep()
+      return
     }
-    void commands.createUserAndGenerate(event);
+    void commands.createUserAndGenerate(event)
   }
 
   return (
@@ -52,9 +49,7 @@ export function OnboardingScreen({
               className={`mode-chip ${core.authMode === mode ? "is-active" : ""}`}
               onClick={() => core.patch({ authMode: mode, onboardingStep: 1 })}
             >
-              {mode === "register"
-                ? t("onboarding.mode.create")
-                : t("onboarding.mode.signIn")}
+              {mode === "register" ? t("onboarding.mode.create") : t("onboarding.mode.signIn")}
             </button>
           ))}
         </div>
@@ -62,17 +57,12 @@ export function OnboardingScreen({
       <div className="onboarding-workspace">
         <aside className="onboarding-rail">
           <div>
-            <span className="section-copy__eyebrow">
-              {t("onboarding.setup")}
-            </span>
+            <span className="section-copy__eyebrow">{t("onboarding.setup")}</span>
             <h1>{t("onboarding.title")}</h1>
             <p>{t("onboarding.copy")}</p>
           </div>
         </aside>
-        <form
-          onSubmit={handleSubmit}
-          className="form-shell onboarding-panel"
-        >
+        <form onSubmit={handleSubmit} className="form-shell onboarding-panel">
           <div className="step-track">
             {Array.from(
               { length: core.authMode === "login" ? 1 : core.onboardingSteps },
@@ -85,9 +75,7 @@ export function OnboardingScreen({
             ))}
           </div>
           <StepBody core={core} />
-          <div
-            className={`sticky-actions ${canGoBack ? "" : "sticky-actions--single"}`}
-          >
+          <div className={`sticky-actions ${canGoBack ? "" : "sticky-actions--single"}`}>
             {canGoBack ? (
               <button
                 type="button"
@@ -97,15 +85,14 @@ export function OnboardingScreen({
                 {t("onboarding.back")}
               </button>
             ) : null}
-            {core.authMode === "register" &&
-            core.onboardingStep < core.onboardingSteps ? (
+            {core.authMode === "register" && core.onboardingStep < core.onboardingSteps ? (
               <button
                 key="continue-step"
                 type="button"
                 className="button button--primary"
                 onClick={(event) => {
-                  event.preventDefault();
-                  commands.goToNextStep();
+                  event.preventDefault()
+                  commands.goToNextStep()
                 }}
               >
                 {t("onboarding.continue")}
@@ -128,5 +115,5 @@ export function OnboardingScreen({
         </form>
       </div>
     </section>
-  );
+  )
 }

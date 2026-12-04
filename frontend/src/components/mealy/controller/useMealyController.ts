@@ -1,56 +1,40 @@
-import { useReducer, useRef } from "react";
-
-import { useText } from "../text";
-import { createMealyClient } from "../client";
-import { normalizeObservabilityStep, normalizeTaskStatus } from "../api";
-import {
-  clearStoredSession,
-  patchStoredSession,
-} from "../session";
-import type {
-  MealContext,
-  OnboardingForm,
-  ProfileDraft,
-  RecipeDetail,
-  WeeklyPlan,
-} from "../types";
-import { sleep } from "../utils";
-import { deriveMealyState } from "./derivedState";
-import { mealyReducer, initialMealyState } from "./state";
-import { observabilityFromTask } from "./taskObservability";
-import { useScreenStack } from "../useScreenStack";
+import { useReducer, useRef } from "react"
+import { normalizeObservabilityStep, normalizeTaskStatus } from "../api"
+import { createMealyClient } from "../client"
+import { clearStoredSession, patchStoredSession } from "../session"
+import { useText } from "../text"
+import type { MealContext, OnboardingForm, ProfileDraft, RecipeDetail, WeeklyPlan } from "../types"
+import { useScreenStack } from "../useScreenStack"
+import { sleep } from "../utils"
+import { deriveMealyState } from "./derivedState"
+import { initialMealyState, mealyReducer } from "./state"
+import { observabilityFromTask } from "./taskObservability"
 
 export function useMealyController() {
-  const aliveRef = useRef(true);
-  const [state, patch] = useReducer(mealyReducer, initialMealyState);
-  const nav = useScreenStack({ name: "onboarding" });
+  const aliveRef = useRef(true)
+  const [state, patch] = useReducer(mealyReducer, initialMealyState)
+  const nav = useScreenStack({ name: "onboarding" })
   const client = createMealyClient(state.accessToken, () => {
-    setAccessToken(null);
-    notice(t("notice.sessionExpired"));
-  });
+    setAccessToken(null)
+    notice(t("notice.sessionExpired"))
+  })
   const clientFor = (token?: string | null) =>
-    createMealyClient(token === undefined ? state.accessToken : token);
-  const derived = deriveMealyState(state);
-  const { t } = useText();
-  const { planData } = derived;
+    createMealyClient(token === undefined ? state.accessToken : token)
+  const derived = deriveMealyState(state)
+  const { t } = useText()
+  const { planData } = derived
   function notice(globalNotice = "", errorNotice = "") {
-    patch({ globalNotice, errorNotice });
+    patch({ globalNotice, errorNotice })
   }
   function setAccessToken(accessToken: string | null) {
-    patch({ accessToken });
-    patchStoredSession({ accessToken: accessToken ?? undefined });
+    patch({ accessToken })
+    patchStoredSession({ accessToken: accessToken ?? undefined })
   }
-  function updateOnboarding<K extends keyof OnboardingForm>(
-    key: K,
-    value: OnboardingForm[K],
-  ) {
-    patch({ onboardingForm: { ...state.onboardingForm, [key]: value } });
+  function updateOnboarding<K extends keyof OnboardingForm>(key: K, value: OnboardingForm[K]) {
+    patch({ onboardingForm: { ...state.onboardingForm, [key]: value } })
   }
-  function updateProfileDraft<K extends keyof ProfileDraft>(
-    key: K,
-    value: ProfileDraft[K],
-  ) {
-    patch({ profileDraft: { ...state.profileDraft, [key]: value } });
+  function updateProfileDraft<K extends keyof ProfileDraft>(key: K, value: ProfileDraft[K]) {
+    patch({ profileDraft: { ...state.profileDraft, [key]: value } })
   }
   function getMealContext(
     recipeId: string,
@@ -58,163 +42,142 @@ export function useMealyController() {
     mealType?: string,
   ): MealContext | null {
     for (const day of planData?.days ?? []) {
-      if (dayNumber !== undefined && day.day_number !== dayNumber) continue;
+      if (dayNumber !== undefined && day.day_number !== dayNumber) continue
       const meal = day.meals.find(
-        (item) =>
-          item.recipe_id === recipeId &&
-          (mealType === undefined || item.type === mealType),
-      );
-      if (meal) return { day, meal };
+        (item) => item.recipe_id === recipeId && (mealType === undefined || item.type === mealType),
+      )
+      if (meal) return { day, meal }
     }
-    return null;
+    return null
   }
   function recipeById(recipeId: string): RecipeDetail | null {
-    return state.recipesMap[recipeId] ?? null;
+    return state.recipesMap[recipeId] ?? null
   }
   async function loadRecipeDetails(
     nextPlanData: WeeklyPlan | null = planData,
     token?: string | null,
   ) {
-    if (!nextPlanData) return patch({ recipesMap: {} });
+    if (!nextPlanData) return patch({ recipesMap: {} })
     const ids = Array.from(
-      new Set(
-        nextPlanData.days.flatMap((day) =>
-          day.meals.map((meal) => meal.recipe_id),
-        ),
-      ),
-    );
-    if (!ids.length) return patch({ recipesMap: {} });
+      new Set(nextPlanData.days.flatMap((day) => day.meals.map((meal) => meal.recipe_id))),
+    )
+    if (!ids.length) return patch({ recipesMap: {} })
     const recipes = await clientFor(token)
       .batchRecipes(ids)
-      .catch(() => []);
-    const recipesMap = Object.fromEntries(
-      recipes.map((recipe) => [recipe.id, recipe]),
-    );
-    if (aliveRef.current) patch({ recipesMap });
+      .catch(() => [])
+    const recipesMap = Object.fromEntries(recipes.map((recipe) => [recipe.id, recipe]))
+    if (aliveRef.current) patch({ recipesMap })
   }
-  async function hydratePlan(
-    userId: string,
-    planId: string,
-    token?: string | null,
-  ) {
-    const scopedClient = clientFor(token);
+  async function hydratePlan(userId: string, planId: string, token?: string | null) {
+    const scopedClient = clientFor(token)
     const [user, planRecord] = await Promise.all([
       scopedClient.getUser(userId),
       scopedClient.getPlan(planId),
-    ]);
-    if (!aliveRef.current) return;
-    patch({ user, planRecord, shoppingList: null });
-    patchStoredSession({ userId, planId, taskId: undefined });
-    await loadRecipeDetails(planRecord.plan_data, token);
+    ])
+    if (!aliveRef.current) return
+    patch({ user, planRecord, shoppingList: null })
+    patchStoredSession({ userId, planId, taskId: undefined })
+    await loadRecipeDetails(planRecord.plan_data, token)
   }
   async function refreshPlan(planId: string, token?: string | null) {
-    const planRecord = await clientFor(token).getPlan(planId);
-    if (!aliveRef.current) return planRecord;
-    patch({ planRecord, shoppingList: null });
-    await loadRecipeDetails(planRecord.plan_data, token);
-    return planRecord;
+    const planRecord = await clientFor(token).getPlan(planId)
+    if (!aliveRef.current) return planRecord
+    patch({ planRecord, shoppingList: null })
+    await loadRecipeDetails(planRecord.plan_data, token)
+    return planRecord
   }
-  async function monitorTask(
-    taskId: string,
-    userId: string,
-    token?: string | null,
-  ) {
-    const scopedClient = clientFor(token);
+  async function monitorTask(taskId: string, userId: string, token?: string | null) {
+    const scopedClient = clientFor(token)
     patch({
       taskId,
       generationError: "",
       generationStatus: "PENDING",
       observability: null,
-    });
+    })
     for (let attempt = 0; attempt < 120; attempt += 1) {
-      if (attempt)
-        await sleep(attempt < 10 ? 1800 : attempt < 30 ? 3200 : 5200);
+      if (attempt) await sleep(attempt < 10 ? 1800 : attempt < 30 ? 3200 : 5200)
       const task = await scopedClient.getTask(taskId).catch((error: Error) => {
-        patchStoredSession({ userId, taskId: undefined });
-        nav.resetToScreen({ name: "home" });
-        patch({ taskId: null, generationError: error.message, errorNotice: error.message });
-        return null;
-      });
-      if (!task || !aliveRef.current) return;
-      const status = normalizeTaskStatus(task.status);
+        patchStoredSession({ userId, taskId: undefined })
+        nav.resetToScreen({ name: "home" })
+        patch({ taskId: null, generationError: error.message, errorNotice: error.message })
+        return null
+      })
+      if (!task || !aliveRef.current) return
+      const status = normalizeTaskStatus(task.status)
       patch({
         generationStatus: status,
         observability: observabilityFromTask(task, state.observability),
-      });
+      })
       if (status === "FAILED") {
-        patchStoredSession({ userId, taskId: undefined });
-        nav.resetToScreen({ name: "home" });
+        patchStoredSession({ userId, taskId: undefined })
+        nav.resetToScreen({ name: "home" })
         return patch({
           taskId: null,
           generationError: task.error || t("notice.genFailed"),
           errorNotice: task.error || t("notice.genFailed"),
-        });
+        })
       }
       if (status === "READY" && task.plan_id) {
-        await hydratePlan(userId, task.plan_id, token);
-        patchStoredSession({ userId, planId: task.plan_id, taskId: undefined });
+        await hydratePlan(userId, task.plan_id, token)
+        patchStoredSession({ userId, planId: task.plan_id, taskId: undefined })
         patch({
           taskId: null,
           shoppingList: null,
           globalNotice: t("notice.weekReady"),
-        });
-        nav.resetToScreen({ name: "home" });
-        return;
+        })
+        nav.resetToScreen({ name: "home" })
+        return
       }
     }
-    patchStoredSession({ userId, taskId: undefined });
-    nav.resetToScreen({ name: "home" });
-    patch({ taskId: null, generationError: t("notice.genTimeout") });
+    patchStoredSession({ userId, taskId: undefined })
+    nav.resetToScreen({ name: "home" })
+    patch({ taskId: null, generationError: t("notice.genTimeout") })
   }
   async function loadObservability(planId: string, token?: string | null) {
-    patch({ observabilityLoading: true });
+    patch({ observabilityLoading: true })
     try {
-      const payload = await clientFor(token).observability(planId);
+      const payload = await clientFor(token).observability(planId)
       if (aliveRef.current)
         patch({
           observability: {
             ...payload,
             steps: payload.steps.map(normalizeObservabilityStep),
           },
-        });
+        })
     } catch (error) {
       if (aliveRef.current)
         patch({
           observability: null,
           errorNotice:
-            error instanceof Error
-              ? error.message
-              : "Не удалось загрузить диагностику генерации.",
-        });
+            error instanceof Error ? error.message : "Не удалось загрузить диагностику генерации.",
+        })
     } finally {
-      if (aliveRef.current) patch({ observabilityLoading: false });
+      if (aliveRef.current) patch({ observabilityLoading: false })
     }
   }
   async function loadShoppingList(planId: string, token?: string | null) {
-    patch({ shoppingLoading: true });
+    patch({ shoppingLoading: true })
     try {
-      const shoppingList = await clientFor(token).shoppingList(planId);
-      if (aliveRef.current) patch({ shoppingList });
+      const shoppingList = await clientFor(token).shoppingList(planId)
+      if (aliveRef.current) patch({ shoppingList })
     } catch (error) {
       if (aliveRef.current)
         patch({
           errorNotice:
-            error instanceof Error
-              ? error.message
-              : "Не удалось загрузить список покупок.",
-        });
+            error instanceof Error ? error.message : "Не удалось загрузить список покупок.",
+        })
     } finally {
-      if (aliveRef.current) patch({ shoppingLoading: false });
+      if (aliveRef.current) patch({ shoppingLoading: false })
     }
   }
   function clearAppState() {
-    clearStoredSession();
-    patch({ ...initialMealyState, isBooting: false });
-    nav.resetToScreen({ name: "onboarding" });
+    clearStoredSession()
+    patch({ ...initialMealyState, isBooting: false })
+    nav.resetToScreen({ name: "onboarding" })
   }
   function signOut() {
-    clearAppState();
-    notice(t("notice.signedOut"));
+    clearAppState()
+    notice(t("notice.signedOut"))
   }
 
   return {
@@ -238,5 +201,5 @@ export function useMealyController() {
     notice,
     client,
     clientFor,
-  };
+  }
 }

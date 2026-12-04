@@ -15,29 +15,14 @@ venv/
 # Local secrets
 .env
 
-# Terraform
-**/.terraform/*
-*.tfstate
-*.tfstate.*
-*.tfplan
-*.tfvars
-*.tfvars.json
-backend.hcl
-crash.log
-override.tf
-override.tf.json
-*_override.tf
-*_override.tf.json
-!*.tfvars.example
-!*.hcl.example
-
-outputs/*
-scripts/*
-
-docs/*
+outputs/
 
 
 # Node / Astro frontend
 frontend/node_modules/
 frontend/dist/
 frontend/.astro/
+
+# Generated frontend test results and Office locks
+frontend/test-results/
+~$*

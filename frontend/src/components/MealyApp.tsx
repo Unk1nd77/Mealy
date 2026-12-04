@@ -4,8 +4,8 @@ import { BottomNav, shouldShowBottomNav } from "./mealy/BottomNav"
 import { useMealyCommands } from "./mealy/controller/useMealyCommands"
 import { useMealyController } from "./mealy/controller/useMealyController"
 import { useMealyLifecycle } from "./mealy/controller/useMealyLifecycle"
-import { useText } from "./mealy/text"
 import { BootScreen } from "./mealy/screens/BootScreen"
+import { useText } from "./mealy/text"
 
 const GeneratingScreen = lazy(() =>
   import("./mealy/screens/GeneratingScreen").then((module) => ({

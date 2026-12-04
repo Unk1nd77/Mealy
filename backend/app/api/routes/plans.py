@@ -6,19 +6,19 @@ import uuid
 from datetime import date
 from io import BytesIO
 from pathlib import Path
-from typing import Literal
 
 from celery.result import AsyncResult
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 from loguru import logger
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.routes.auth import get_current_user
 from app.core import cache
-from app.core.agent.orchestrator import build_plan_observability
-from app.core.demo_pipeline import create_demo_task, get_demo_task, schedule_demo_pipeline
+from app.core.agent.contracts import GENERATION_TASK_NAME, GenerationMode
+from app.core.agent.observability import build_plan_observability
 from app.core.relational_store import (
     build_plan_data_from_rows,
     create_generation_run,
@@ -26,11 +26,37 @@ from app.core.relational_store import (
 )
 from app.core.skills.aggregator import aggregate_shopping_list
 from app.core.skills.ics_export import generate_ics
-from app.db.models import MealPlan, MealPlanStatus
+from app.db.models import GenerationRun, MealPlan, MealPlanStatus, User
 from app.db.session import get_db
 from app.worker import celery_app
 
 router = APIRouter(prefix="/api", tags=["Plans"])
+
+
+async def require_plan_owner(
+    plan_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    """Checked before any cache or DB read: a foreign plan looks like a missing one."""
+    owner_id = await db.scalar(select(MealPlan.user_id).where(MealPlan.id == plan_id))
+    if owner_id is None or owner_id != current_user.id:
+        raise HTTPException(status_code=404, detail="Plan not found")
+
+
+async def require_task_owner(
+    task_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    owner_id = await db.scalar(
+        select(GenerationRun.user_id).where(GenerationRun.task_id == task_id)
+    )
+    if owner_id is None or owner_id != current_user.id:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+
+owned_plan = [Depends(require_plan_owner)]
 PLAN_RESPONSE_CACHE_TTL = 3600
 SHOPPING_LIST_CACHE_TTL = 1800
 PLAN_RESPONSE_CACHE_VERSION = "v1"
@@ -47,7 +73,7 @@ PDF_FONT_CANDIDATES = (
 class GeneratePlanRequest(BaseModel):
     user_id: uuid.UUID
     days: int = Field(default=7, ge=1, le=14)
-    mode: Literal["agent_cli", "llm_direct"] = "agent_cli"
+    mode: GenerationMode = "agentic"
 
 
 class GeneratePlanResponse(BaseModel):
@@ -70,12 +96,6 @@ class DemoStepResponse(BaseModel):
     key: str
     status: str
     message: str = ""
-
-
-class DemoTaskStatusResponse(TaskStatusResponse):
-    current_step: str | None = None
-    steps: list[DemoStepResponse] = Field(default_factory=list)
-    shopping_list: list[dict] | None = None
 
 
 class PlanResponse(BaseModel):
@@ -259,15 +279,22 @@ def _build_shopping_list_pdf(plan_id: uuid.UUID, shopping_list: list[dict]) -> b
 
 
 @router.post("/generate-plan", response_model=GeneratePlanResponse)
-async def generate_plan(data: GeneratePlanRequest, db: AsyncSession = Depends(get_db)):
+async def generate_plan(
+    data: GeneratePlanRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    if data.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Cannot generate a plan for another user")
+    mode = data.mode
     task = celery_app.send_task(
-        "generate_meal_plan",
-        args=[str(data.user_id), data.days, data.mode],
+        GENERATION_TASK_NAME,
+        args=[str(data.user_id), data.days, mode],
     )
     await create_generation_run(
         db,
         user_id=str(data.user_id),
-        mode=data.mode,
+        mode=mode,
         task_id=task.id,
         status="QUEUED",
     )
@@ -275,21 +302,16 @@ async def generate_plan(data: GeneratePlanRequest, db: AsyncSession = Depends(ge
         "Plan generation queued: task_id={} user_id={} mode={}",
         task.id,
         data.user_id,
-        data.mode,
+        mode,
     )
     return GeneratePlanResponse(task_id=task.id)
 
 
-@router.post("/demo/generate-plan", response_model=GeneratePlanResponse)
-async def generate_demo_plan(data: GeneratePlanRequest, background_tasks: BackgroundTasks):
-    task = create_demo_task(str(data.user_id), data.days)
-    await task.save()
-    background_tasks.add_task(schedule_demo_pipeline, task)
-    logger.info("Demo plan generation queued: task_id={} user_id={}", task.task_id, data.user_id)
-    return GeneratePlanResponse(task_id=task.task_id)
-
-
-@router.get("/tasks/{task_id}", response_model=TaskStatusResponse)
+@router.get(
+    "/tasks/{task_id}",
+    response_model=TaskStatusResponse,
+    dependencies=[Depends(require_task_owner)],
+)
 async def get_task_status(task_id: str):
     result = AsyncResult(task_id, app=celery_app)
 
@@ -328,15 +350,7 @@ async def get_task_status(task_id: str):
     return response
 
 
-@router.get("/demo/tasks/{task_id}", response_model=DemoTaskStatusResponse)
-async def get_demo_task_status(task_id: str):
-    task = await get_demo_task(task_id)
-    if not task:
-        raise HTTPException(status_code=404, detail="Demo task not found")
-    return DemoTaskStatusResponse(**task.payload())
-
-
-@router.get("/plans/{plan_id}", response_model=PlanResponse)
+@router.get("/plans/{plan_id}", response_model=PlanResponse, dependencies=owned_plan)
 async def get_plan(plan_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
     cached_response = await cache.get_json(
         _plan_response_cache_key(plan_id),
@@ -384,13 +398,17 @@ async def get_plan(plan_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
     )
 
 
-@router.get("/plans/{plan_id}/observability", response_model=PlanObservabilityResponse)
+@router.get(
+    "/plans/{plan_id}/observability",
+    response_model=PlanObservabilityResponse,
+    dependencies=owned_plan,
+)
 async def get_plan_observability(plan_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
     _, plan_data = await _load_ready_plan_with_data(plan_id, db)
     return PlanObservabilityResponse.model_validate(build_plan_observability(plan_data))
 
 
-@router.get("/plans/{plan_id}/shopping-list")
+@router.get("/plans/{plan_id}/shopping-list", dependencies=owned_plan)
 async def get_shopping_list(plan_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
     cached_payload = await cache.get_json(
         _shopping_list_cache_key(plan_id),
@@ -415,7 +433,7 @@ async def get_shopping_list(plan_id: uuid.UUID, db: AsyncSession = Depends(get_d
     return await _cache_shopping_list(plan_id, shopping_list)
 
 
-@router.get("/plans/{plan_id}/shopping-list.pdf")
+@router.get("/plans/{plan_id}/shopping-list.pdf", dependencies=owned_plan)
 async def export_shopping_list_pdf(plan_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
     plan = await _load_ready_plan(plan_id, db)
     plan_data = await build_plan_data_from_rows(
@@ -435,7 +453,7 @@ async def export_shopping_list_pdf(plan_id: uuid.UUID, db: AsyncSession = Depend
     )
 
 
-@router.get("/plans/{plan_id}/calendar.ics")
+@router.get("/plans/{plan_id}/calendar.ics", dependencies=owned_plan)
 async def export_calendar(plan_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
     """Экспорт плана питания в формат iCalendar (.ics)."""
     result = await db.execute(select(MealPlan).where(MealPlan.id == plan_id))
@@ -525,7 +543,7 @@ def _recalc_day_totals(day: dict) -> None:
     day["total_carbs"] = sum(m.get("carbs", 0) for m in meals)
 
 
-@router.get("/plans/{plan_id}/alternatives")
+@router.get("/plans/{plan_id}/alternatives", dependencies=owned_plan)
 async def get_alternatives(
     plan_id: uuid.UUID,
     day_number: int,
@@ -585,7 +603,7 @@ async def get_alternatives(
     return {"alternatives": alternatives[:5]}
 
 
-@router.post("/plans/{plan_id}/swap-meal")
+@router.post("/plans/{plan_id}/swap-meal", dependencies=owned_plan)
 async def swap_meal(
     plan_id: uuid.UUID,
     data: SwapMealRequest,
@@ -655,7 +673,7 @@ async def swap_meal(
     return {"day": day}
 
 
-@router.post("/plans/{plan_id}/cancel-meal")
+@router.post("/plans/{plan_id}/cancel-meal", dependencies=owned_plan)
 async def cancel_meal(
     plan_id: uuid.UUID,
     data: CancelMealRequest,

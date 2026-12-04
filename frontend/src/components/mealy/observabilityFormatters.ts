@@ -43,9 +43,7 @@ function normalizeStepKey(key: string) {
 export function formatObservabilityStepKey(key: string, t: Translate) {
   const normalized = normalizeStepKey(key)
   const mapped =
-    STEP_KEY_MAP[key] ??
-    STEP_KEY_MAP[normalized.replaceAll("_", "-")] ??
-    STEP_KEY_MAP[normalized]
+    STEP_KEY_MAP[key] ?? STEP_KEY_MAP[normalized.replaceAll("_", "-")] ?? STEP_KEY_MAP[normalized]
   if (mapped) return t(mapped)
   return key.replaceAll("_", " ")
 }

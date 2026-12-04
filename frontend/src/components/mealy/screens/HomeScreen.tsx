@@ -1,14 +1,14 @@
-import { API_BASE, PLAN_DAYS } from "../config";
-import type { MealyCommands, MealyCore } from "../controller/useMealyCommands";
-import { formatGoal, formatMealType, formatPlanDayLabel } from "../formatters";
-import { useText } from "../text";
+import { API_BASE, PLAN_DAYS } from "../config"
+import type { MealyCommands, MealyCore } from "../controller/useMealyCommands"
+import { formatGoal, formatMealType, formatPlanDayLabel } from "../formatters"
+import { useText } from "../text"
 import {
   MacroBreakdownChart,
   MealCard,
   ObservabilityPanel,
   WeeklyCaloriesChart,
-} from "../ui/planWidgets";
-import { EmptyHomeScreen } from "./EmptyHomeScreen";
+} from "../ui/planWidgets"
+import { EmptyHomeScreen } from "./EmptyHomeScreen"
 
 type HomeCore = Pick<
   MealyCore,
@@ -24,30 +24,22 @@ type HomeCore = Pick<
   | "todayPlan"
   | "todayProgress"
   | "user"
->;
+>
 
-type HomeCommands = Pick<MealyCommands, "regenerateWeek">;
+type HomeCommands = Pick<MealyCommands, "regenerateWeek">
 
-export function HomeScreen({
-  commands,
-  core,
-}: {
-  commands: HomeCommands;
-  core: HomeCore;
-}) {
-  const { t } = useText();
+export function HomeScreen({ commands, core }: { commands: HomeCommands; core: HomeCore }) {
+  const { t } = useText()
 
   if (!core.planData || !core.todayPlan) {
-    return <EmptyHomeScreen commands={commands} core={core} />;
+    return <EmptyHomeScreen commands={commands} core={core} />
   }
 
   if (core.planData.days.length < PLAN_DAYS) {
     return (
       <section className="screen-card">
         <div className="empty-state">
-          <h3>
-            {t("week.shortPlanTitle", { count: core.planData.days.length })}
-          </h3>
+          <h3>{t("week.shortPlanTitle", { count: core.planData.days.length })}</h3>
           <p>{t("week.shortPlanCopy")}</p>
           <button
             type="button"
@@ -58,16 +50,16 @@ export function HomeScreen({
           </button>
         </div>
       </section>
-    );
+    )
   }
 
-  const nextMeal = core.todayPlan.meals[0];
-  const prepMeal = core.todayPlan.meals[1] ?? nextMeal;
-  const overBudget = Math.round(core.todayCalories - core.dailyTarget);
-  const remainingCalories = Math.round(core.dailyTarget - core.todayCalories);
+  const nextMeal = core.todayPlan.meals[0]
+  const prepMeal = core.todayPlan.meals[1] ?? nextMeal
+  const overBudget = Math.round(core.todayCalories - core.dailyTarget)
+  const remainingCalories = Math.round(core.dailyTarget - core.todayCalories)
   const calendarHref = core.planRecord
     ? `${API_BASE}/api/plans/${core.planRecord.id}/calendar.ics`
-    : undefined;
+    : undefined
 
   return (
     <section className="screen-card screen-card--home">
@@ -75,8 +67,7 @@ export function HomeScreen({
         <div className="home-hero__top">
           <div>
             <div className="eyebrow eyebrow--light">
-              {t("nav.today")} ·{" "}
-              {formatPlanDayLabel(core.planRecord, core.todayIndex)}
+              {t("nav.today")} · {formatPlanDayLabel(core.planRecord, core.todayIndex)}
             </div>
             <h1>{t("home.todayPlanned")}</h1>
             <p>{t("home.heroCopy")}</p>
@@ -90,8 +81,7 @@ export function HomeScreen({
             <div className="progress-cluster__value">{core.todayProgress}%</div>
             <div>
               <strong>
-                {Math.round(core.todayCalories)} /{" "}
-                {Math.round(core.dailyTarget)} {t("common.kcal")}
+                {Math.round(core.todayCalories)} / {Math.round(core.dailyTarget)} {t("common.kcal")}
               </strong>
               <p>
                 {overBudget > 0
@@ -143,14 +133,10 @@ export function HomeScreen({
         <section className="today-focus">
           <div className="section-heading section-heading--compact">
             <div>
-              <span className="section-heading__eyebrow">
-                {t("home.nextUp")}
-              </span>
+              <span className="section-heading__eyebrow">{t("home.nextUp")}</span>
               <h2>{nextMeal.title}</h2>
             </div>
-            <span className="today-focus__time">
-              {nextMeal.time || t("home.flexible")}
-            </span>
+            <span className="today-focus__time">{nextMeal.time || t("home.flexible")}</span>
           </div>
           <button
             type="button"
@@ -160,20 +146,18 @@ export function HomeScreen({
                 name: "recipe" as const,
                 recipeId: nextMeal.recipe_id,
                 mealType: nextMeal.type,
-              };
+              }
               if (core.todayPlan?.day_number !== undefined) {
                 core.pushScreen({
                   ...screen,
                   dayNumber: core.todayPlan.day_number,
-                });
+                })
               } else {
-                core.pushScreen(screen);
+                core.pushScreen(screen)
               }
             }}
           >
-            <span className="next-meal__type">
-              {formatMealType(nextMeal.type)}
-            </span>
+            <span className="next-meal__type">{formatMealType(nextMeal.type)}</span>
             <strong>
               {Math.round(nextMeal.calories)} {t("common.kcal")}
             </strong>
@@ -194,9 +178,7 @@ export function HomeScreen({
       <section className="section-block">
         <div className="section-heading">
           <div>
-            <span className="section-heading__eyebrow">
-              {t("home.dayRhythm")}
-            </span>
+            <span className="section-heading__eyebrow">{t("home.dayRhythm")}</span>
             <h2>{t("home.dayRhythmTitle")}</h2>
           </div>
           <button
@@ -218,23 +200,19 @@ export function HomeScreen({
                   name: "recipe" as const,
                   recipeId: meal.recipe_id,
                   mealType: meal.type,
-                };
+                }
                 if (core.todayPlan?.day_number !== undefined) {
                   core.pushScreen({
                     ...screen,
                     dayNumber: core.todayPlan.day_number,
-                  });
+                  })
                 } else {
-                  core.pushScreen(screen);
+                  core.pushScreen(screen)
                 }
               }}
             >
-              <span
-                className={`rhythm-row__dot rhythm-row__dot--${meal.type}`}
-              />
-              <span className="rhythm-row__time">
-                {meal.time || t("home.anyTime")}
-              </span>
+              <span className={`rhythm-row__dot rhythm-row__dot--${meal.type}`} />
+              <span className="rhythm-row__time">{meal.time || t("home.anyTime")}</span>
               <span className="rhythm-row__title">
                 <strong>{meal.title}</strong>
                 <small>{formatMealType(meal.type)}</small>
@@ -249,9 +227,7 @@ export function HomeScreen({
       <section className="section-block">
         <div className="section-heading">
           <div>
-            <span className="section-heading__eyebrow">
-              {t("home.recipes")}
-            </span>
+            <span className="section-heading__eyebrow">{t("home.recipes")}</span>
             <h2>{t("home.recipesTitle")}</h2>
           </div>
         </div>
@@ -269,11 +245,11 @@ export function HomeScreen({
                   name: "recipe" as const,
                   recipeId,
                   mealType,
-                };
+                }
                 if (dayNumber !== undefined) {
-                  core.pushScreen({ ...screen, dayNumber });
+                  core.pushScreen({ ...screen, dayNumber })
                 } else {
-                  core.pushScreen(screen);
+                  core.pushScreen(screen)
                 }
               }}
             />
@@ -298,5 +274,5 @@ export function HomeScreen({
         observabilityLoading={core.observabilityLoading}
       />
     </section>
-  );
+  )
 }

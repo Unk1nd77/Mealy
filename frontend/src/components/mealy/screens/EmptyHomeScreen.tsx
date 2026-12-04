@@ -1,7 +1,7 @@
 import type { MealyCommands, MealyCore } from "../controller/useMealyCommands"
 import { useText } from "../text"
-import { ScreenHeader } from "../ui/ScreenHeader"
 import { SparkIcon } from "../ui/icons"
+import { ScreenHeader } from "../ui/ScreenHeader"
 
 type EmptyHomeCore = Pick<MealyCore, "clearAppState" | "user">
 type EmptyHomeCommands = Pick<MealyCommands, "regenerateWeek">

@@ -5,8 +5,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from app.core.agent import orchestrator as agent
-from tests.test_orchestrator import _user_profile
+from app.core.agent import tools as agent
+from tests.agent.sample_data import _user_profile
 
 
 @given(st.integers(1, 10000), st.lists(st.text(), max_size=5))
@@ -138,10 +138,15 @@ async def test_validation_hash_and_all_errors(executor, plan_data):
     assert result["is_valid"] and result["errors"] == []
     assert executor.session_state.last_validated_hash == agent._compute_plan_hash(plan_data)
     assert plan_data == original
+    assert result["plan"]["total_calories"] == plan_data["total_calories"]
+    # A stale/incorrect total_calories from the model is now recomputed from the
+    # meals server-side instead of surfacing as its own "mismatch" error, so
+    # this deliberately wrong value must not change the outcome below.
     plan_data["total_calories"] = 100
     plan_data["meals"].pop()
     result = await executor.dispatch("validate_day_plan", {"plan": plan_data})
-    assert not result["is_valid"] and len(result["errors"]) == 3
+    assert not result["is_valid"] and len(result["errors"]) == 2
+    assert result["plan"]["total_calories"] == 1800
     assert executor.session_state.last_validated_hash is None
 
 
@@ -160,7 +165,7 @@ async def test_validator_exception(executor, plan_data, monkeypatch):
     def fail(*args, **kwargs):
         raise RuntimeError("validation failed")
 
-    monkeypatch.setattr(agent, "validate_day_plan", fail)
+    monkeypatch.setattr(agent.validator, "validate_day_plan", fail)
     result = await executor.dispatch("validate_day_plan", {"plan": plan_data})
     assert result["errors"] == ["Internal validation error: validation failed"]
     assert not result["is_valid"] and executor.session_state.last_validated_hash is None
@@ -177,3 +182,12 @@ async def test_dispatch_unknown_and_exception(executor, monkeypatch):
     result = await executor.dispatch("get_user_profile", {})
     assert result["error"]["code"] == "TOOL_EXECUTION_ERROR"
     assert "private-secret" not in str(result)
+
+
+def test_plan_hash_ignores_model_written_totals(plan_data):
+    stale = deepcopy(plan_data)
+    stale["total_calories"] = 1
+    stale["total_protein"] = 0
+    assert agent._compute_plan_hash(stale) == agent._compute_plan_hash(plan_data)
+    stale["meals"].pop()
+    assert agent._compute_plan_hash(stale) != agent._compute_plan_hash(plan_data)

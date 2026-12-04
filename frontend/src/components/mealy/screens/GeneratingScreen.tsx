@@ -1,6 +1,6 @@
-import type { MealyCommands, MealyCore } from "../controller/useMealyCommands";
-import { useText } from "../text";
-import { ObservabilityPanel } from "../ui/planWidgets";
+import type { MealyCommands, MealyCore } from "../controller/useMealyCommands"
+import { useText } from "../text"
+import { ObservabilityPanel } from "../ui/planWidgets"
 
 type GeneratingCore = Pick<
   MealyCore,
@@ -10,17 +10,17 @@ type GeneratingCore = Pick<
   | "observabilityLoading"
   | "resetToScreen"
   | "user"
->;
-type GeneratingCommands = Pick<MealyCommands, "regenerateWeek">;
+>
+type GeneratingCommands = Pick<MealyCommands, "regenerateWeek">
 
 export function GeneratingScreen({
   commands,
   core,
 }: {
-  commands: GeneratingCommands;
-  core: GeneratingCore;
+  commands: GeneratingCommands
+  core: GeneratingCore
 }) {
-  const { t } = useText();
+  const { t } = useText()
 
   const statusText =
     core.generationStatus === "READY"
@@ -29,7 +29,7 @@ export function GeneratingScreen({
         ? t("generating.statusFailed")
         : core.generationStatus === "GENERATING"
           ? t("generating.statusGenerating")
-          : t("generating.statusPending");
+          : t("generating.statusPending")
 
   return (
     <section className="screen-card screen-card--generation">
@@ -71,5 +71,5 @@ export function GeneratingScreen({
         </div>
       )}
     </section>
-  );
+  )
 }

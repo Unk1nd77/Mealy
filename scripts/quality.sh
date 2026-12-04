@@ -49,6 +49,12 @@ run_frontend() {
     echo "==> frontend: lint skipped (no lint script)"
   fi
 
+  echo "==> frontend: typecheck"
+  (
+    cd "${ROOT_DIR}/frontend"
+    npx tsc --noEmit -p .
+  )
+
   echo "==> frontend: build"
   (
     cd "${ROOT_DIR}/frontend"

@@ -1,12 +1,12 @@
-import { useState } from "react";
+import { useState } from "react"
 
-import { API_BASE, PLAN_DAYS } from "../config";
-import type { MealyCore } from "../controller/useMealyCommands";
-import { formatAmount } from "../formatters";
-import { useText } from "../text";
-import { ScreenHeader } from "../ui/ScreenHeader";
-import { TimeIcon } from "../ui/icons";
-import { ObservabilityPanel } from "../ui/planWidgets";
+import { API_BASE, PLAN_DAYS } from "../config"
+import type { MealyCore } from "../controller/useMealyCommands"
+import { formatAmount } from "../formatters"
+import { useText } from "../text"
+import { TimeIcon } from "../ui/icons"
+import { ObservabilityPanel } from "../ui/planWidgets"
+import { ScreenHeader } from "../ui/ScreenHeader"
 
 type ShoppingCore = Pick<
   MealyCore,
@@ -16,30 +16,28 @@ type ShoppingCore = Pick<
   | "shoppingList"
   | "shoppingLoading"
   | "planRecord"
->;
+>
 export function ShoppingScreen({ core }: { core: ShoppingCore }) {
-  const { t } = useText();
-  const planId = core.planRecord?.id;
-  const shoppingPdfHref = planId
-    ? `${API_BASE}/api/plans/${planId}/shopping-list.pdf`
-    : undefined;
+  const { t } = useText()
+  const planId = core.planRecord?.id
+  const shoppingPdfHref = planId ? `${API_BASE}/api/plans/${planId}/shopping-list.pdf` : undefined
 
-  const [checked, setChecked] = useState<Set<string>>(new Set());
+  const [checked, setChecked] = useState<Set<string>>(new Set())
 
   function toggleChecked(key: string) {
     setChecked((prev) => {
-      const next = new Set(prev);
+      const next = new Set(prev)
       if (next.has(key)) {
-        next.delete(key);
+        next.delete(key)
       } else {
-        next.add(key);
+        next.add(key)
       }
-      return next;
-    });
+      return next
+    })
   }
 
   function clearChecked() {
-    setChecked(new Set());
+    setChecked(new Set())
   }
 
   return (
@@ -92,8 +90,8 @@ export function ShoppingScreen({ core }: { core: ShoppingCore }) {
       {!core.shoppingLoading && core.shoppingList?.length ? (
         <div className="shopping-list">
           {core.shoppingList.map((item) => {
-            const key = `${item.name}-${item.unit}`;
-            const isChecked = checked.has(key);
+            const key = `${item.name}-${item.unit}`
+            const isChecked = checked.has(key)
             return (
               <button
                 key={key}
@@ -110,7 +108,7 @@ export function ShoppingScreen({ core }: { core: ShoppingCore }) {
                 </div>
                 <span>{formatAmount(item, true)}</span>
               </button>
-            );
+            )
           })}
         </div>
       ) : null}
@@ -121,5 +119,5 @@ export function ShoppingScreen({ core }: { core: ShoppingCore }) {
         </div>
       ) : null}
     </section>
-  );
+  )
 }

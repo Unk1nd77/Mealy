@@ -1,6 +1,6 @@
-import { ArrowLeftIcon } from "./icons"
 import { APP_NAME } from "../config"
 import { useText } from "../text"
+import { ArrowLeftIcon } from "./icons"
 
 export function ScreenHeader({
   title,

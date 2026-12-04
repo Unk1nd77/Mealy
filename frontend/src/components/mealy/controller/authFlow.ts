@@ -34,9 +34,5 @@ export async function registerOrCreateUser({
     return { user: await resolveAuthUser(auth, token), token }
   }
 
-  if (response.status === 404 || response.status === 405) {
-    return { user: await client.createUser(payload), token: null }
-  }
-
   throw new Error(await readError(response))
 }
