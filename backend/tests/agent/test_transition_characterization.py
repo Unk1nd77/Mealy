@@ -67,7 +67,7 @@ def scripted_days(monkeypatch, plan_data, recipes, days):
 
 @pytest.mark.parametrize("days", [1, 7, 14])
 async def test_day_week_and_max_days_use_real_agentic_loop(
-    monkeypatch, plan_data, recipes, runtime_boundaries, days
+    monkeypatch, plan_data, recipes, runtime_boundaries, profile, days
 ):
     search, snapshots = scripted_days(monkeypatch, plan_data, recipes, days)
     result = await tasks._generate_agentic("owner", days)

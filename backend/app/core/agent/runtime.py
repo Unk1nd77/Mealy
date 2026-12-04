@@ -168,6 +168,7 @@ async def _run_agentic_loop(
             except ValidationError as exc:
                 feedback(f"Schema error: {exc}. Fix the structure.")
                 continue
+            _normalize_day_totals(output.day)
             try:
                 response_hash = _compute_plan_hash(parsed["day"])
             except ValueError:

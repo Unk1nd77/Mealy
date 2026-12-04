@@ -5,6 +5,7 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
+from app.core.agent.plan_output import _normalize_day_totals
 from app.core.agent.schemas import DayPlan
 
 _PROFILE_FIELDS = {
@@ -52,10 +53,11 @@ class AgentSessionState:
 def _compute_plan_hash(plan_data: Any) -> str:
     """Hash the validated day, not raw JSON numeric spelling (e.g. 2000 vs 2000.0).
 
-    Both the tool argument and final response must use this same schema-canonical
-    representation. Actual changes to the validated plan must still change the hash.
+    Day totals are derived from meals on the server, so the hash ignores totals the
+    model wrote. Actual changes to meals must still change the hash.
     """
-    normalized = DayPlan.model_validate(plan_data).model_dump(mode="json")
+    plan = _normalize_day_totals(DayPlan.model_validate(plan_data))
+    normalized = plan.model_dump(mode="json")
     canonical = json.dumps(normalized, sort_keys=True, ensure_ascii=False, allow_nan=False)
     return hashlib.sha256(canonical.encode()).hexdigest()
 

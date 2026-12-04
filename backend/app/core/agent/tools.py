@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.core.agent.contracts import AgentConfigurationError
 from app.core.agent.guards import AgentSessionState, _compute_plan_hash
+from app.core.agent.plan_output import _normalize_day_totals
 from app.core.agent.schemas import DayPlan
 from app.core.rag import retriever
 from app.core.skills import validator
@@ -199,13 +200,15 @@ class ToolExecutor:
         plan_data = arguments.get("plan")
         try:
             plan = DayPlan.model_validate(plan_data)
-            plan_hash = _compute_plan_hash(plan_data)
         except (ValidationError, TypeError, ValueError) as exc:
             return {
                 "is_valid": False,
                 "errors": [f"Schema validation error: {exc}"],
                 "message": None,
             }
+        # Day totals are derived from meals on the server: the model only picks meals.
+        plan = _normalize_day_totals(plan)
+        normalized_dict = plan.model_dump(mode="json")
         if self.user_profile is None:
             return {"is_valid": False, "errors": ["User profile is not available"], "message": None}
         try:
@@ -226,6 +229,12 @@ class ToolExecutor:
                 "is_valid": False,
                 "errors": (error or "Plan validation failed").split("\n"),
                 "message": None,
+                "plan": normalized_dict,
             }
-        self.session_state.last_validated_hash = plan_hash
-        return {"is_valid": True, "errors": [], "message": "План соответствует всем требованиям"}
+        self.session_state.last_validated_hash = _compute_plan_hash(normalized_dict)
+        return {
+            "is_valid": True,
+            "errors": [],
+            "message": "План соответствует всем требованиям",
+            "plan": normalized_dict,
+        }

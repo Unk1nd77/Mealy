@@ -9,10 +9,12 @@ system_tool_use: |
      lunch/dinner совместим с lunch или dinner, universal — с любым слотом.
      Копируй название и КБЖУ выбранного рецепта. Не выдумывай рецепты и порции.
      Суммарные калории должны быть в пределах ±5% от цели из профиля.
-  4. Вызови validate_day_plan с объектом plan. Исправь все errors и повтори проверку.
+  4. Вызови validate_day_plan с объектом plan. Суммы дня (total_calories,
+     total_protein, total_fat, total_carbs) сервер считает сам по meals —
+     подбирай meals под расписание и ±5% от цели. Исправь все errors и повтори проверку.
   5. Только при is_valid=true верни JSON с daily_target_calories и day.
-     day должен точно совпадать с проверенным plan: сервер сверяет хэш.
-     Если изменил любое поле, снова вызови validate_day_plan.
+     meals в day должны точно совпадать с проверенным plan: сервер сверяет хэш.
+     Если изменил любой приём пищи, снова вызови validate_day_plan.
 
   Формат финального ответа:
   {"daily_target_calories": <int>, "day": {
