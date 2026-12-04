@@ -26,7 +26,6 @@ class Settings(BaseSettings):
     LLM_MODEL_NAME: str = "openai/gpt-4o"
     LLM_TIMEOUT_SEC: int = 60
     LLM_MAX_OUTPUT_TOKENS: int = 1200
-    LLM_MAX_RETRIES: int = 4
     LLM_RETRY_RESPONSE_PREVIEW_CHARS: int = 600  # Required by catalog agents
     EMBEDDING_MODEL_NAME: str = "openai/text-embedding-3-small"
     EMBEDDING_DIMENSIONS: int = 1536
@@ -38,7 +37,6 @@ class Settings(BaseSettings):
     CATALOG_SOURCE_FETCH_TIMEOUT_SEC: int = 20
     CATALOG_SOURCE_MAX_BYTES: int = 60000
     CATALOG_SOURCE_TEXT_CHAR_LIMIT: int = 6000
-    CATALOG_ALLOWED_SOURCE_DOMAINS: str = ""
     CATALOG_MAX_SOURCES_PER_JOB: int = 10
     CATALOG_AGENT_MAX_TOOL_ROUNDS: int = 4
     CATALOG_AUTO_FILL_ENABLED: bool = True
@@ -69,10 +67,6 @@ class Settings(BaseSettings):
                 database=self.DB_NAME,
             ).render_as_string(hide_password=False)
         return self.DATABASE_URL
-
-    @property
-    def database_url_sync(self) -> str:
-        return self.database_url.replace("+asyncpg", "")
 
     @property
     def admin_emails(self) -> set[str]:

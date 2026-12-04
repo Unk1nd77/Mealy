@@ -40,24 +40,6 @@ def build_recipe_embedding_text(recipe: dict[str, Any]) -> str:
     return "\n".join(part for part in parts if part.split(":", 1)[-1].strip())
 
 
-def build_profile_search_query(profile: dict[str, Any]) -> str:
-    """Describe positive retrieval intent; exclusions stay in deterministic filters."""
-    schedule = profile.get("meal_schedule") or []
-    meal_types = [str(slot.get("type")) for slot in schedule if slot.get("type")]
-    preferences = [str(value) for value in profile.get("preferences") or []]
-    diseases = [str(value) for value in profile.get("diseases") or []]
-    return "\n".join(
-        [
-            "Подбор разнообразных рецептов для персонального плана питания.",
-            f"Цель: {profile.get('goal') or 'сбалансированное питание'}.",
-            f"Целевой калораж: {profile.get('target_calories') or 'не указан'} ккал.",
-            f"Предпочтения: {', '.join(preferences) or 'нет'}.",
-            f"Состояния здоровья: {', '.join(diseases) or 'нет'}.",
-            f"Нужные приемы пищи: {', '.join(meal_types) or 'разные'}.",
-        ]
-    )
-
-
 def _validate_embedding(value: Any) -> list[float]:
     if not isinstance(value, list) or len(value) != settings.EMBEDDING_DIMENSIONS:
         raise EmbeddingServiceError(
