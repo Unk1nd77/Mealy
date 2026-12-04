@@ -84,7 +84,5 @@ async def generate_days(
                 _meal_base_id_from_recipes(meal, recipes_by_id)
                 for meal in draft.days[-1].get("meals", [])
             }
-            previous_titles = [
-                meal.get("title", "") for meal in draft.days[-1].get("meals", [])
-            ]
+            previous_titles = [meal.get("title", "") for meal in draft.days[-1].get("meals", [])]
     return draft

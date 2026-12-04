@@ -13,8 +13,7 @@ import bcrypt as _bcrypt
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api.routes import auth
-from app.api.routes import users
+from app.api.routes import auth, users
 from app.db.models import ActivityLevel, Gender, Goal, User
 from app.main import app
 

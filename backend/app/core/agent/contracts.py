@@ -33,9 +33,12 @@ class InsufficientCatalogError(Exception):
         missing = diagnostics.get("missing_slots") or []
         slot_counts = diagnostics.get("slot_counts") or {}
         required = diagnostics.get("required_per_slot") or {}
-        details = ", ".join(
-            f"{slot}={slot_counts.get(slot, 0)}/{required.get(slot, 1)}" for slot in missing
-        ) or "calorie range is not feasible"
+        details = (
+            ", ".join(
+                f"{slot}={slot_counts.get(slot, 0)}/{required.get(slot, 1)}" for slot in missing
+            )
+            or "calorie range is not feasible"
+        )
         super().__init__(f"Insufficient catalog coverage: {details}")
 
 

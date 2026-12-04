@@ -120,7 +120,11 @@ def test_aggregator_merges_oil_grams_and_ml_but_keeps_butter_by_weight():
                 "meals": [
                     {
                         "ingredients_summary": [
-                            {"name": "Масло растительное рафинированное", "amount": 13, "unit": "g"},
+                            {
+                                "name": "Масло растительное рафинированное",
+                                "amount": 13,
+                                "unit": "g",
+                            },
                             {"name": "Масло сливочное", "amount": 20, "unit": "g"},
                         ]
                     }
@@ -130,7 +134,11 @@ def test_aggregator_merges_oil_grams_and_ml_but_keeps_butter_by_weight():
                 "meals": [
                     {
                         "ingredients_summary": [
-                            {"name": "масло растительное рафинированное", "amount": 27, "unit": "ml"},
+                            {
+                                "name": "масло растительное рафинированное",
+                                "amount": 27,
+                                "unit": "ml",
+                            },
                         ]
                     }
                 ]

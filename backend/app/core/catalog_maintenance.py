@@ -179,8 +179,7 @@ async def ensure_catalog_coverage(
                     continue
 
                 batch = [
-                    _with_auto_fill_provenance(source, slot=slot, query=query)
-                    for source in batch
+                    _with_auto_fill_provenance(source, slot=slot, query=query) for source in batch
                 ]
                 seen_urls.update(source.url for source in batch)
                 summary["attempted_sources"] += len(batch)

@@ -27,9 +27,7 @@ def _profile():
 @pytest.fixture
 def maintenance_session(monkeypatch):
     session = AsyncMock()
-    session.execute.return_value = SimpleNamespace(
-        scalars=lambda: SimpleNamespace(all=lambda: [])
-    )
+    session.execute.return_value = SimpleNamespace(scalars=lambda: SimpleNamespace(all=list))
 
     @asynccontextmanager
     async def factory():
@@ -43,9 +41,7 @@ def maintenance_session(monkeypatch):
 async def test_auto_fill_does_nothing_when_catalog_is_already_feasible(
     monkeypatch, maintenance_session
 ):
-    assess = AsyncMock(
-        return_value={"feasible": True, "missing_slots": [], "slot_counts": {}}
-    )
+    assess = AsyncMock(return_value={"feasible": True, "missing_slots": [], "slot_counts": {}})
     discover = AsyncMock()
     monkeypatch.setattr(catalog_maintenance.retriever, "assess_profile_recipe_pool", assess)
     monkeypatch.setattr(catalog_maintenance, "discover_source_urls", discover)
@@ -77,9 +73,7 @@ async def test_auto_fill_reuses_catalog_pipeline_and_stops_after_coverage_recove
             DiscoverySourceOutput(url="https://eda.ru/recepty/zavtraki/test-1"),
         ]
     )
-    pipeline = AsyncMock(
-        return_value=SimpleNamespace(items=[{"status": "ACCEPTED"}])
-    )
+    pipeline = AsyncMock(return_value=SimpleNamespace(items=[{"status": "ACCEPTED"}]))
     monkeypatch.setattr(catalog_maintenance.retriever, "assess_profile_recipe_pool", assess)
     monkeypatch.setattr(catalog_maintenance, "discover_source_urls", discover)
     monkeypatch.setattr(catalog_maintenance, "run_source_discovery_pipeline", pipeline)
@@ -100,9 +94,7 @@ async def test_auto_fill_reuses_catalog_pipeline_and_stops_after_coverage_recove
 
 
 @pytest.mark.asyncio
-async def test_auto_fill_is_bounded_when_coverage_cannot_recover(
-    monkeypatch, maintenance_session
-):
+async def test_auto_fill_is_bounded_when_coverage_cannot_recover(monkeypatch, maintenance_session):
     insufficient = {
         "feasible": False,
         "missing_slots": ["breakfast"],

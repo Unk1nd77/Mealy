@@ -371,6 +371,7 @@ def meal_type_matches(recipe: dict, meal_type: str) -> bool:
     recipe_type = _infer_meal_type(recipe.get("tags"), recipe.get("meal_type"))
     return recipe_type_matches(recipe_type, meal_type, policy="retrieval")
 
+
 def assess_recipe_pool(
     recipes: list[dict],
     *,
@@ -408,8 +409,7 @@ def assess_recipe_pool(
         slot for slot, required in required_per_slot.items() if slot_counts.get(slot, 0) < required
     ]
     calorie_feasible = target_calories <= 0 or (
-        min_achievable <= target_calories * 1.05
-        and max_achievable >= target_calories * 0.95
+        min_achievable <= target_calories * 1.05 and max_achievable >= target_calories * 0.95
     )
     return {
         "feasible": not missing_slots and calorie_feasible,

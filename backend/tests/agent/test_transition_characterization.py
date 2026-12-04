@@ -42,9 +42,7 @@ def runtime_boundaries(monkeypatch, profile):
     monkeypatch.setattr(use_case, "build_context_payload", context)
     monkeypatch.setattr(use_case, "ensure_catalog_coverage", coverage)
     monkeypatch.setattr(use_case, "save_plan_payload", saved)
-    return SimpleNamespace(
-        sessions=sessions, context=context, coverage=coverage, saved=saved
-    )
+    return SimpleNamespace(sessions=sessions, context=context, coverage=coverage, saved=saved)
 
 
 def scripted_days(monkeypatch, plan_data, recipes, days):
@@ -224,12 +222,9 @@ async def test_baseline_id_provenance_does_not_make_nutrients_canonical(
     assert sum(recipe["calories"] for recipe in result.collected_recipes) == 4
 
 
-async def test_save_failure_is_not_success(
-    monkeypatch, plan_data, recipes, runtime_boundaries
-):
+async def test_save_failure_is_not_success(monkeypatch, plan_data, recipes, runtime_boundaries):
     scripted_days(monkeypatch, plan_data, recipes, 1)
     runtime_boundaries.saved.side_effect = RuntimeError("synthetic-write-failure")
     with pytest.raises(RuntimeError, match="synthetic-write-failure"):
         await tasks._generate_agentic("owner", 1)
     runtime_boundaries.saved.assert_awaited_once()
-

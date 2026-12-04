@@ -71,7 +71,6 @@ class DemoStepResponse(BaseModel):
     message: str = ""
 
 
-
 class PlanResponse(BaseModel):
     id: uuid.UUID
     user_id: uuid.UUID

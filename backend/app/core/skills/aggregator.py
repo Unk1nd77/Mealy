@@ -83,6 +83,7 @@ def _liquid_density(name: str) -> float:
         return 0.92
     return 1.0
 
+
 _TABLESPOON_GRAMS_BY_NAME: list[tuple[re.Pattern[str], float]] = [
     (re.compile(r"сахар|sugar", re.IGNORECASE), 12.5),
     (re.compile(r"мука|flour", re.IGNORECASE), 8.0),

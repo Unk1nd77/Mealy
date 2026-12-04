@@ -27,6 +27,7 @@ async def build_context_payload(
         user = await load_user_profile(session, user_id)
     return {"user": user, "day_number": day, "available_recipes": []}
 
+
 def normalize_plan_for_shopping(
     plan_data: dict[str, Any],
     *,
@@ -81,4 +82,3 @@ async def save_plan_payload(
             "status": "READY",
             "days": days_count,
         }
-

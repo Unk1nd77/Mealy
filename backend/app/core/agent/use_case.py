@@ -11,11 +11,6 @@ from app.core.agent.contracts import InsufficientCatalogError
 from app.core.agent.generation import GeneratedPlanDraft, generate_days
 from app.core.agent.validation import validate_generated_draft
 from app.core.catalog_maintenance import ensure_catalog_coverage
-from app.core.plan_services import (
-    build_context_payload,
-    build_shopping_list_payload,
-    save_plan_payload,
-)
 from app.core.generation_meta import (
     PIPELINE_STEPS,
     ProgressCallback,
@@ -23,6 +18,11 @@ from app.core.generation_meta import (
     _empty_steps,
     _set_step,
     build_generation_meta,
+)
+from app.core.plan_services import (
+    build_context_payload,
+    build_shopping_list_payload,
+    save_plan_payload,
 )
 
 

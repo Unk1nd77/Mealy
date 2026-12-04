@@ -4,10 +4,10 @@ from typing import Any
 
 from app.core.agent.generation import GeneratedPlanDraft
 from app.core.agent.schemas import MealPlanOutput
-from app.core.skills.validator import validate_day_plan
 from app.core.day_plan_repair import repair_day_plan
 from app.core.generation_meta import ProgressCallback, _emit_progress, _set_step
 from app.core.recipe_usage import _collect_used_recipe_base_ids, _validate_day_recipe_usage
+from app.core.skills.validator import validate_day_plan
 
 
 def validate_plan_payload(
