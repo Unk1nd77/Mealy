@@ -108,12 +108,6 @@ export function createMealyClient(accessToken: string | null, onExpired?: () => 
         body: JSON.stringify({ day_number: day, meal_type: mealType }),
       })
     },
-    async createUser(payload: UserPayload) {
-      return json<UserResponse>(`${API_BASE}/api/users`, {
-        method: "POST",
-        body: JSON.stringify(payload),
-      })
-    },
     async download(path: string) {
       const response = await request(`${API_BASE}${path}`)
       if (!response.ok) {

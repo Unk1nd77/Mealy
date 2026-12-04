@@ -1,4 +1,4 @@
-"""Characterize safety gaps BEFORE fixing them; these are not desired contracts."""
+"""Safety boundaries of the generation API: access, ordering, contract limits."""
 
 import uuid
 from types import SimpleNamespace
@@ -10,15 +10,14 @@ from fastapi import FastAPI
 from pydantic import ValidationError
 
 from app.api.routes import plans
+from app.api.routes.auth import get_current_user
 from app.core import day_plan_repair, profile_plan_store
 from app.core.rag import retriever
 from app.db.models import MealPlanStatus
 from app.db.session import get_db
 
 
-async def test_baseline_anonymous_plan_cache_read(monkeypatch):
-    """C03: actual ASGI request, no authentication and no real personal data."""
-    plan_id, owner_id = uuid.uuid4(), uuid.uuid4()
+def _plan_app(monkeypatch, plan_id, owner_id, current_user_id):
     payload = {
         "id": str(plan_id),
         "user_id": str(owner_id),
@@ -29,6 +28,7 @@ async def test_baseline_anonymous_plan_cache_read(monkeypatch):
     }
     monkeypatch.setattr(plans.cache, "get_json", AsyncMock(return_value=payload))
     session = AsyncMock()
+    session.scalar.return_value = owner_id
 
     async def fake_db():
         yield session
@@ -36,13 +36,28 @@ async def test_baseline_anonymous_plan_cache_read(monkeypatch):
     app = FastAPI()
     app.include_router(plans.router)
     app.dependency_overrides[get_db] = fake_db
+    if current_user_id is not None:
+        app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(id=current_user_id)
+    return app
+
+
+@pytest.mark.parametrize(
+    ("who", "expected"), [("anonymous", 401), ("stranger", 404), ("owner", 200)]
+)
+async def test_plan_read_requires_owner_before_cache(monkeypatch, who, expected):
+    """C03: the cached plan is returned only to its owner."""
+    plan_id, owner_id = uuid.uuid4(), uuid.uuid4()
+    current = {"anonymous": None, "stranger": uuid.uuid4(), "owner": owner_id}[who]
+    app = _plan_app(monkeypatch, plan_id, owner_id, current)
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://test"
     ) as c:
         response = await c.get(f"/api/plans/{plan_id}")
-    assert response.status_code == 200
-    assert response.json()["user_id"] == str(owner_id)
-    session.execute.assert_not_awaited()
+    assert response.status_code == expected
+    if expected == 200:
+        assert response.json()["user_id"] == str(owner_id)
+    else:
+        plans.cache.get_json.assert_not_awaited()
 
 
 async def test_baseline_broker_publish_precedes_durable_run(monkeypatch):
@@ -63,8 +78,11 @@ async def test_baseline_broker_publish_precedes_durable_run(monkeypatch):
     monkeypatch.setattr(plans.celery_app, "send_task", publish)
     monkeypatch.setattr(plans, "create_generation_run", persist)
     with pytest.raises(RuntimeError, match="synthetic-db-failure"):
+        user_id = uuid.uuid4()
         await plans.generate_plan(
-            plans.GeneratePlanRequest(user_id=uuid.uuid4(), mode="agentic"), db=AsyncMock()
+            plans.GeneratePlanRequest(user_id=user_id, mode="agentic"),
+            current_user=SimpleNamespace(id=user_id),
+            db=AsyncMock(),
         )
     assert events == ["published", "db-write-attempt"]
 

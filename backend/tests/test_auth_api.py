@@ -248,3 +248,29 @@ def test_update_user_requires_matching_authenticated_user(
     assert payload["id"] == str(user.id)
     assert payload["goal"] == "gain"
     assert payload["preferences"] == ["high protein", "simple dinners"]
+
+
+def test_get_user_requires_matching_authenticated_user(
+    client: tuple[TestClient, FakeAsyncSession],
+) -> None:
+    test_client, fake_session = client
+    user = _make_user("reader@example.com", "strong-pass")
+    other_user = _make_user("private@example.com", "strong-pass")
+    fake_session.add(user)
+    fake_session.add(other_user)
+    access_token, _ = auth._create_access_token(user.id)
+    headers = {"Authorization": f"Bearer {access_token}"}
+
+    assert test_client.get(f"/api/users/{other_user.id}").status_code == 401
+    assert test_client.get(f"/api/users/{other_user.id}", headers=headers).status_code == 403
+    own = test_client.get(f"/api/users/{user.id}", headers=headers)
+    assert own.status_code == 200
+    assert own.json()["email"] == "reader@example.com"
+
+
+def test_anonymous_user_creation_route_is_removed(
+    client: tuple[TestClient, FakeAsyncSession],
+) -> None:
+    test_client, _ = client
+    response = test_client.post("/api/users", json={"email": "x@example.com"})
+    assert response.status_code in {404, 405}

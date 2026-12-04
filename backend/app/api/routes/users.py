@@ -1,13 +1,12 @@
 import uuid
 
-import bcrypt as _bcrypt
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException
 from loguru import logger
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.routes.auth import get_current_user
-from app.api.schemas import UserCreate, UserResponse, UserUpdate
+from app.api.schemas import UserResponse, UserUpdate
 from app.core import cache
 from app.core.relational_store import load_user_profile_from_rows, sync_user_normalized
 from app.core.skills.calculator import calculate_target_calories
@@ -25,61 +24,14 @@ async def _user_response(db: AsyncSession, user: User) -> UserResponse:
     return UserResponse.model_validate(await _build_profile_cache_from_rows(db, user))
 
 
-@router.post("", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
-async def create_user(data: UserCreate, db: AsyncSession = Depends(get_db)):
-    existing = await db.execute(select(User).where(User.email == data.email))
-    if existing.scalar_one_or_none():
-        raise HTTPException(status_code=409, detail="Email already registered")
-
-    target_cal = calculate_target_calories(
-        weight_kg=data.weight_kg,
-        height_cm=data.height_cm,
-        age=data.age,
-        gender=data.gender,
-        activity_level=data.activity_level,
-        goal=data.goal,
-    )
-
-    schedule = (
-        [s.model_dump() for s in data.meal_schedule]
-        if data.meal_schedule
-        else DEFAULT_MEAL_SCHEDULE
-    )
-
-    user = User(
-        email=data.email,
-        password_hash=_bcrypt.hashpw(data.password.encode(), _bcrypt.gensalt()).decode(),
-        age=data.age,
-        weight_kg=data.weight_kg,
-        height_cm=data.height_cm,
-        gender=data.gender,
-        activity_level=data.activity_level,
-        goal=data.goal,
-        target_calories=target_cal,
-    )
-
-    db.add(user)
-    await sync_user_normalized(
-        db,
-        user,
-        allergies=data.allergies,
-        preferences=data.preferences,
-        disliked_ingredients=data.disliked_ingredients,
-        diseases=data.diseases,
-        meal_schedule=schedule,
-    )
-    await db.commit()
-    await db.refresh(user)
-
-    logger.info("User created: {} (target_calories={})", user.email, target_cal)
-    profile = await _build_profile_cache_from_rows(db, user)
-    await cache.set_json(f"user:{user.id}", profile, ttl=600)
-
-    return UserResponse.model_validate(profile)
-
-
 @router.get("/{user_id}", response_model=UserResponse)
-async def get_user(user_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
+async def get_user(
+    user_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    if current_user.id != user_id:
+        raise HTTPException(status_code=403, detail="Cannot read another user's profile")
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
     if not user:
