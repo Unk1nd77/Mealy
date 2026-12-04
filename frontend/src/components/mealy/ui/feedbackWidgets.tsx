@@ -1,10 +1,10 @@
-import { useText } from "../text"
 import {
   formatObservabilityStatus,
   formatObservabilityStepKey,
   formatObservabilityStepMessage,
   formatObservabilitySummary,
 } from "../observabilityFormatters"
+import { useText } from "../text"
 import type { ObservabilityResponse } from "../types"
 import { TimeIcon } from "./icons"
 
@@ -21,9 +21,7 @@ export function ObservabilityPanel({
 
   if (!observability && !observabilityLoading) return null
   const title =
-    mode === "generation"
-      ? t("observability.title.generation")
-      : t("observability.title.result")
+    mode === "generation" ? t("observability.title.generation") : t("observability.title.result")
   const eyebrow =
     mode === "generation"
       ? t("observability.eyebrow.generation")
@@ -68,8 +66,8 @@ export function ObservabilityPanel({
                 <div key={dayCheck.day_number} className="observability-day">
                   <strong>{t("observability.day", { count: dayCheck.day_number })}</strong>
                   <span>
-                    {Math.round(dayCheck.total_calories)} /{" "}
-                    {Math.round(dayCheck.target_calories)} {t("common.kcal")}
+                    {Math.round(dayCheck.total_calories)} / {Math.round(dayCheck.target_calories)}{" "}
+                    {t("common.kcal")}
                   </span>
                   <span>
                     {t("observability.deviation", {

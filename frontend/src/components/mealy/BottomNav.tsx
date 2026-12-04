@@ -1,29 +1,24 @@
-import type { MealyCore } from "./controller/useMealyCommands";
-import { useText } from "./text";
-import { CalendarIcon, CartIcon, SparkIcon, UserIcon } from "./ui/icons";
-import type { BottomNavItem } from "./types";
+import type { MealyCore } from "./controller/useMealyCommands"
+import { useText } from "./text"
+import type { BottomNavItem } from "./types"
+import { CalendarIcon, CartIcon, SparkIcon, UserIcon } from "./ui/icons"
 
-type BottomNavCore = Pick<
-  MealyCore,
-  "currentScreen" | "isBooting" | "planData" | "resetToScreen"
->;
+type BottomNavCore = Pick<MealyCore, "currentScreen" | "isBooting" | "planData" | "resetToScreen">
 
-export function shouldShowBottomNav(
-  core: Pick<BottomNavCore, "currentScreen" | "isBooting">,
-) {
+export function shouldShowBottomNav(core: Pick<BottomNavCore, "currentScreen" | "isBooting">) {
   return (
     !core.isBooting &&
     core.currentScreen.name !== "onboarding" &&
     core.currentScreen.name !== "generating" &&
     core.currentScreen.name !== "recipe"
-  );
+  )
 }
 
-type BottomNavItemWithIcon = BottomNavItem & { icon: React.ReactNode };
+type BottomNavItemWithIcon = BottomNavItem & { icon: React.ReactNode }
 
 export function BottomNav({ core }: { core: BottomNavCore }) {
-  const { t } = useText();
-  if (!shouldShowBottomNav(core)) return null;
+  const { t } = useText()
+  if (!shouldShowBottomNav(core)) return null
 
   const items: BottomNavItemWithIcon[] = [
     {
@@ -48,13 +43,13 @@ export function BottomNav({ core }: { core: BottomNavCore }) {
       label: t("nav.profile"),
       icon: <UserIcon className="icon" />,
     },
-  ];
+  ]
 
   return (
     <nav className="bottom-nav" aria-label={t("nav.primary")}>
       {items.map((item) => {
-        const disabled = item.requiresPlan && !core.planData;
-        const isActive = core.currentScreen.name === item.screen.name;
+        const disabled = item.requiresPlan && !core.planData
+        const isActive = core.currentScreen.name === item.screen.name
         return (
           <button
             key={item.screen.name}
@@ -67,8 +62,8 @@ export function BottomNav({ core }: { core: BottomNavCore }) {
             {item.icon}
             <span>{item.label}</span>
           </button>
-        );
+        )
       })}
     </nav>
-  );
+  )
 }

@@ -1,5 +1,5 @@
-import { API_BASE, PLAN_DAYS } from "./config"
 import { readError } from "./api"
+import { API_BASE, PLAN_DAYS } from "./config"
 import type {
   AuthResponse,
   DayPlan,

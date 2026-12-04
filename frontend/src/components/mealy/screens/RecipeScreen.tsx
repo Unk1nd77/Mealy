@@ -1,23 +1,16 @@
-import { useState } from "react";
+import { useState } from "react"
 
-import type { MealyCommands, MealyCore } from "../controller/useMealyCommands";
-import { formatAmount, formatMealType, mealVisualClass } from "../formatters";
-import { useText } from "../text";
-import type { Ingredient } from "../types";
-import { ScreenHeader } from "../ui/ScreenHeader";
+import type { MealyCommands, MealyCore } from "../controller/useMealyCommands"
+import { formatAmount, formatMealType, mealVisualClass } from "../formatters"
+import { useText } from "../text"
+import type { Ingredient } from "../types"
+import { ScreenHeader } from "../ui/ScreenHeader"
 
 type RecipeCore = Pick<
   MealyCore,
-  | "getMealContext"
-  | "mealActionLoading"
-  | "popScreen"
-  | "pushScreen"
-  | "recipeById"
->;
-type RecipeCommands = Pick<
-  MealyCommands,
-  "cancelCurrentMeal" | "swapCurrentMeal"
->;
+  "getMealContext" | "mealActionLoading" | "popScreen" | "pushScreen" | "recipeById"
+>
+type RecipeCommands = Pick<MealyCommands, "cancelCurrentMeal" | "swapCurrentMeal">
 
 export function RecipeScreen({
   commands,
@@ -26,17 +19,17 @@ export function RecipeScreen({
   dayNumber,
   mealType,
 }: {
-  commands: RecipeCommands;
-  core: RecipeCore;
-  recipeId: string;
-  dayNumber?: number;
-  mealType?: string;
+  commands: RecipeCommands
+  core: RecipeCore
+  recipeId: string
+  dayNumber?: number
+  mealType?: string
 }) {
-  const { t } = useText();
-  const [confirmRemove, setConfirmRemove] = useState(false);
-  const recipe = core.recipeById(recipeId);
-  const context = core.getMealContext(recipeId, dayNumber, mealType);
-  const meal = context?.meal;
+  const { t } = useText()
+  const [confirmRemove, setConfirmRemove] = useState(false)
+  const recipe = core.recipeById(recipeId)
+  const context = core.getMealContext(recipeId, dayNumber, mealType)
+  const meal = context?.meal
 
   if (!meal) {
     return (
@@ -51,18 +44,14 @@ export function RecipeScreen({
           <p>{t("recipe.notAvailableCopy")}</p>
         </div>
       </section>
-    );
+    )
   }
 
-  const ingredients = recipe?.ingredients ?? meal.ingredients_summary ?? [];
-  const cookingSteps = recipe?.cooking_steps ?? [];
+  const ingredients = recipe?.ingredients ?? meal.ingredients_summary ?? []
+  const cookingSteps = recipe?.cooking_steps ?? []
   return (
     <section className="screen-card screen-card--detail">
-      <ScreenHeader
-        title={meal.title}
-        subtitle={t("recipe.subtitle")}
-        onBack={core.popScreen}
-      />
+      <ScreenHeader title={meal.title} subtitle={t("recipe.subtitle")} onBack={core.popScreen} />
       <div className={`${mealVisualClass(meal.type)} meal-visual--detail`}>
         <div className="meal-visual__content meal-visual__content--detail">
           <span className="pill pill--soft">{formatMealType(meal.type)}</span>
@@ -96,9 +85,7 @@ export function RecipeScreen({
       <section className="detail-block">
         <div className="section-heading">
           <div>
-            <span className="section-heading__eyebrow">
-              {t("recipe.planControls")}
-            </span>
+            <span className="section-heading__eyebrow">{t("recipe.planControls")}</span>
             <h2>{t("recipe.adjust")}</h2>
           </div>
         </div>
@@ -106,14 +93,10 @@ export function RecipeScreen({
           <button
             type="button"
             className="button button--ghost"
-            onClick={() =>
-              void commands.swapCurrentMeal(recipeId, dayNumber, mealType)
-            }
+            onClick={() => void commands.swapCurrentMeal(recipeId, dayNumber, mealType)}
             disabled={core.mealActionLoading !== null}
           >
-            {core.mealActionLoading === "swap"
-              ? t("recipe.replacing")
-              : t("recipe.replace")}
+            {core.mealActionLoading === "swap" ? t("recipe.replacing") : t("recipe.replace")}
           </button>
           {confirmRemove ? (
             <div className="remove-confirm">
@@ -126,12 +109,8 @@ export function RecipeScreen({
                   type="button"
                   className="button button--ghost"
                   onClick={() => {
-                    setConfirmRemove(false);
-                    void commands.cancelCurrentMeal(
-                      recipeId,
-                      dayNumber,
-                      mealType,
-                    );
+                    setConfirmRemove(false)
+                    void commands.cancelCurrentMeal(recipeId, dayNumber, mealType)
                   }}
                   disabled={core.mealActionLoading !== null}
                 >
@@ -165,9 +144,7 @@ export function RecipeScreen({
       <section className="detail-block">
         <div className="section-heading">
           <div>
-            <span className="section-heading__eyebrow">
-              {t("recipe.ingredients")}
-            </span>
+            <span className="section-heading__eyebrow">{t("recipe.ingredients")}</span>
             <h2>{t("recipe.ingredientsTitle")}</h2>
           </div>
         </div>
@@ -189,9 +166,7 @@ export function RecipeScreen({
         <section className="detail-block">
           <div className="section-heading">
             <div>
-              <span className="section-heading__eyebrow">
-                {t("recipe.steps")}
-              </span>
+              <span className="section-heading__eyebrow">{t("recipe.steps")}</span>
               <h2>{t("recipe.stepsTitle")}</h2>
             </div>
           </div>
@@ -218,5 +193,5 @@ export function RecipeScreen({
         </button>
       </div>
     </section>
-  );
+  )
 }

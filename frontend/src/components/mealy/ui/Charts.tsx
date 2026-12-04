@@ -1,31 +1,25 @@
-import { MACRO_SERIES } from "../formatters";
-import { useText } from "../text";
-import type { DayPlan } from "../types";
+import { MACRO_SERIES } from "../formatters"
+import { useText } from "../text"
+import type { DayPlan } from "../types"
 
 export function WeeklyCaloriesChart({
   activeDayNumber,
   dailyTarget,
   days,
 }: {
-  activeDayNumber: number;
-  dailyTarget: number;
-  days: DayPlan[];
+  activeDayNumber: number
+  dailyTarget: number
+  days: DayPlan[]
 }) {
-  const { t } = useText();
-  if (!days.length) return null;
-  const maxCalories = Math.max(
-    ...days.map((day) => day.total_calories),
-    dailyTarget || 0,
-    1,
-  );
-  const targetY = 132 - (dailyTarget / maxCalories) * 108;
+  const { t } = useText()
+  if (!days.length) return null
+  const maxCalories = Math.max(...days.map((day) => day.total_calories), dailyTarget || 0, 1)
+  const targetY = 132 - (dailyTarget / maxCalories) * 108
   return (
     <section className="section-block">
       <div className="section-heading">
         <div>
-          <span className="section-heading__eyebrow">
-            {t("week.energyProfile")}
-          </span>
+          <span className="section-heading__eyebrow">{t("week.energyProfile")}</span>
           <h2>{t("week.caloriesTitle")}</h2>
         </div>
         <div className="chart-target">
@@ -41,33 +35,20 @@ export function WeeklyCaloriesChart({
           aria-label={t("week.chartLabel")}
         >
           {days.map((day, index) => {
-            const barHeight = Math.max(
-              (day.total_calories / maxCalories) * 108,
-              8,
-            );
-            const x = index * 54 + 11;
-            const y = 132 - barHeight;
-            const isActive = day.day_number === activeDayNumber;
+            const barHeight = Math.max((day.total_calories / maxCalories) * 108, 8)
+            const x = index * 54 + 11
+            const y = 132 - barHeight
+            const isActive = day.day_number === activeDayNumber
             return (
               <g key={day.day_number}>
-                <line
-                  x1={x + 16}
-                  x2={x + 16}
-                  y1={20}
-                  y2={132}
-                  className="weekly-chart__guide"
-                />
+                <line x1={x + 16} x2={x + 16} y1={20} y2={132} className="weekly-chart__guide" />
                 <rect
                   x={x}
                   y={y}
                   width={32}
                   height={barHeight}
                   rx={12}
-                  className={
-                    isActive
-                      ? "weekly-chart__bar is-active"
-                      : "weekly-chart__bar"
-                  }
+                  className={isActive ? "weekly-chart__bar is-active" : "weekly-chart__bar"}
                 />
                 {dailyTarget > 0 ? (
                   <line
@@ -78,29 +59,19 @@ export function WeeklyCaloriesChart({
                     className="weekly-chart__target"
                   />
                 ) : null}
-                <text
-                  x={x + 16}
-                  y={152}
-                  textAnchor="middle"
-                  className="weekly-chart__label"
-                >
+                <text x={x + 16} y={152} textAnchor="middle" className="weekly-chart__label">
                   {day.day_number}
                 </text>
-                <text
-                  x={x + 16}
-                  y={y - 8}
-                  textAnchor="middle"
-                  className="weekly-chart__value"
-                >
+                <text x={x + 16} y={y - 8} textAnchor="middle" className="weekly-chart__value">
                   {Math.round(day.total_calories)}
                 </text>
               </g>
-            );
+            )
           })}
         </svg>
       </div>
     </section>
-  );
+  )
 }
 
 export function MacroBreakdownChart({
@@ -108,11 +79,11 @@ export function MacroBreakdownChart({
   eyebrow,
   title,
 }: {
-  day: DayPlan;
-  eyebrow: string;
-  title: string;
+  day: DayPlan
+  eyebrow: string
+  title: string
 }) {
-  const { t } = useText();
+  const { t } = useText()
   const entries = [
     {
       ...MACRO_SERIES[0],
@@ -132,10 +103,10 @@ export function MacroBreakdownChart({
       shortKey: "macro.c" as const,
       labelKey: "common.carbs" as const,
     },
-  ];
-  const total = entries.reduce((sum, item) => sum + item.value, 0);
-  const circumference = 2 * Math.PI * 44;
-  let offset = 0;
+  ]
+  const total = entries.reduce((sum, item) => sum + item.value, 0)
+  const circumference = 2 * Math.PI * 44
+  let offset = 0
   return (
     <section className="section-block">
       <div className="section-heading">
@@ -150,17 +121,12 @@ export function MacroBreakdownChart({
       </div>
       <div className="chart-card chart-card--macro">
         <div className="macro-ring">
-          <svg
-            viewBox="0 0 120 120"
-            role="img"
-            aria-label={t("home.macroEyebrow")}
-          >
+          <svg viewBox="0 0 120 120" role="img" aria-label={t("home.macroEyebrow")}>
             <circle cx="60" cy="60" r="44" className="macro-ring__track" />
             {entries.map((entry) => {
-              const segment =
-                (total > 0 ? entry.value / total : 0) * circumference;
-              const dashOffset = -offset;
-              offset += segment;
+              const segment = (total > 0 ? entry.value / total : 0) * circumference
+              const dashOffset = -offset
+              offset += segment
               return (
                 <circle
                   key={entry.key}
@@ -173,7 +139,7 @@ export function MacroBreakdownChart({
                   className="macro-ring__segment"
                   style={{ stroke: entry.color }}
                 />
-              );
+              )
             })}
           </svg>
           <div className="macro-ring__center">
@@ -183,14 +149,10 @@ export function MacroBreakdownChart({
         </div>
         <div className="macro-legend">
           {entries.map((entry) => {
-            const share =
-              total > 0 ? Math.round((entry.value / total) * 100) : 0;
+            const share = total > 0 ? Math.round((entry.value / total) * 100) : 0
             return (
               <div key={entry.key} className="macro-legend__item">
-                <span
-                  className="macro-legend__swatch"
-                  style={{ backgroundColor: entry.color }}
-                />
+                <span className="macro-legend__swatch" style={{ backgroundColor: entry.color }} />
                 <div>
                   <strong>
                     {t(entry.shortKey)} {Math.round(entry.value)}
@@ -201,10 +163,10 @@ export function MacroBreakdownChart({
                   </span>
                 </div>
               </div>
-            );
+            )
           })}
         </div>
       </div>
     </section>
-  );
+  )
 }

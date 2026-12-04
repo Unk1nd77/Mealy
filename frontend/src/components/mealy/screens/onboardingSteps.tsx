@@ -1,34 +1,30 @@
-import type { MealyCore } from "../controller/useMealyCommands";
-import { formatActivity, formatGoal } from "../formatters";
-import { useText } from "../text";
-import type { ActivityLevel, Gender, Goal } from "../types";
+import type { MealyCore } from "../controller/useMealyCommands"
+import { formatActivity, formatGoal } from "../formatters"
+import { useText } from "../text"
+import type { ActivityLevel, Gender, Goal } from "../types"
 
 export type OnboardingCore = Pick<
   MealyCore,
   "authMode" | "onboardingForm" | "onboardingStep" | "updateOnboarding"
->;
+>
 
 export function StepBody({ core }: { core: OnboardingCore }) {
-  if (core.onboardingStep === 1) return <AccountStep core={core} />;
-  if (core.authMode !== "register") return null;
-  if (core.onboardingStep === 2) return <BodyStep core={core} />;
-  if (core.onboardingStep === 3) return <GoalStep core={core} />;
-  if (core.onboardingStep === 4) return <RestrictionsStep core={core} />;
-  return null;
+  if (core.onboardingStep === 1) return <AccountStep core={core} />
+  if (core.authMode !== "register") return null
+  if (core.onboardingStep === 2) return <BodyStep core={core} />
+  if (core.onboardingStep === 3) return <GoalStep core={core} />
+  if (core.onboardingStep === 4) return <RestrictionsStep core={core} />
+  return null
 }
 
 function AccountStep({ core }: { core: OnboardingCore }) {
-  const { t } = useText();
+  const { t } = useText()
 
   return (
     <>
       <Copy
         eyebrow={t("onboarding.account")}
-        title={
-          core.authMode === "login"
-            ? t("onboarding.savedProfile")
-            : t("onboarding.basics")
-        }
+        title={core.authMode === "login" ? t("onboarding.savedProfile") : t("onboarding.basics")}
       />
       <TextField
         core={core}
@@ -45,44 +41,24 @@ function AccountStep({ core }: { core: OnboardingCore }) {
         placeholder={t("onboarding.passwordPlaceholder")}
       />
     </>
-  );
+  )
 }
 
 function BodyStep({ core }: { core: OnboardingCore }) {
-  const { t } = useText();
+  const { t } = useText()
 
   return (
     <>
-      <Copy
-        eyebrow={t("onboarding.bodyMetrics")}
-        title={t("onboarding.cleanInputs")}
-      />
+      <Copy eyebrow={t("onboarding.bodyMetrics")} title={t("onboarding.cleanInputs")} />
       <div className="field-grid">
-        <TextField
-          core={core}
-          field="age"
-          label={t("onboarding.age")}
-          type="number"
-        />
-        <TextField
-          core={core}
-          field="weight_kg"
-          label={t("onboarding.weight")}
-          type="number"
-        />
-        <TextField
-          core={core}
-          field="height_cm"
-          label={t("onboarding.height")}
-          type="number"
-        />
+        <TextField core={core} field="age" label={t("onboarding.age")} type="number" />
+        <TextField core={core} field="weight_kg" label={t("onboarding.weight")} type="number" />
+        <TextField core={core} field="height_cm" label={t("onboarding.height")} type="number" />
         <label className="field">
           <span>{t("onboarding.gender")}</span>
           <select
             value={core.onboardingForm.gender}
-            onChange={(event) =>
-              core.updateOnboarding("gender", event.target.value as Gender)
-            }
+            onChange={(event) => core.updateOnboarding("gender", event.target.value as Gender)}
           >
             <option value="female">{t("onboarding.genderFemale")}</option>
             <option value="male">{t("onboarding.genderMale")}</option>
@@ -90,27 +66,21 @@ function BodyStep({ core }: { core: OnboardingCore }) {
         </label>
       </div>
     </>
-  );
+  )
 }
 
 function GoalStep({ core }: { core: OnboardingCore }) {
-  const { t } = useText();
+  const { t } = useText()
 
   return (
     <>
-      <Copy
-        eyebrow={t("onboarding.goalRhythm")}
-        title={t("onboarding.weekTone")}
-      />
+      <Copy eyebrow={t("onboarding.goalRhythm")} title={t("onboarding.weekTone")} />
       <label className="field">
         <span>{t("onboarding.activity")}</span>
         <select
           value={core.onboardingForm.activity_level}
           onChange={(event) =>
-            core.updateOnboarding(
-              "activity_level",
-              event.target.value as ActivityLevel,
-            )
+            core.updateOnboarding("activity_level", event.target.value as ActivityLevel)
           }
         >
           <option value="sedentary">{t("onboarding.lowActivity")}</option>
@@ -124,9 +94,7 @@ function GoalStep({ core }: { core: OnboardingCore }) {
         <span>{t("onboarding.goal")}</span>
         <select
           value={core.onboardingForm.goal}
-          onChange={(event) =>
-            core.updateOnboarding("goal", event.target.value as Goal)
-          }
+          onChange={(event) => core.updateOnboarding("goal", event.target.value as Goal)}
         >
           <option value="lose">{t("onboarding.fatLoss")}</option>
           <option value="maintain">{t("onboarding.maintain")}</option>
@@ -134,18 +102,15 @@ function GoalStep({ core }: { core: OnboardingCore }) {
         </select>
       </label>
     </>
-  );
+  )
 }
 
 function RestrictionsStep({ core }: { core: OnboardingCore }) {
-  const { t } = useText();
+  const { t } = useText()
 
   return (
     <>
-      <Copy
-        eyebrow={t("onboarding.restrictionsReview")}
-        title={t("onboarding.guardrails")}
-      />
+      <Copy eyebrow={t("onboarding.restrictionsReview")} title={t("onboarding.guardrails")} />
       <TextArea
         core={core}
         field="allergies"
@@ -173,14 +138,11 @@ function RestrictionsStep({ core }: { core: OnboardingCore }) {
       <div className="review-card">
         <div>
           <strong>{formatGoal(core.onboardingForm.goal)}</strong>
-          <span>
-            {formatActivity(core.onboardingForm.activity_level)}
-          </span>
+          <span>{formatActivity(core.onboardingForm.activity_level)}</span>
         </div>
         <div>
           <strong>
-            {core.onboardingForm.weight_kg} kg / {core.onboardingForm.height_cm}{" "}
-            cm
+            {core.onboardingForm.weight_kg} kg / {core.onboardingForm.height_cm} cm
           </strong>
           <span>
             {core.onboardingForm.gender === "female"
@@ -190,7 +152,7 @@ function RestrictionsStep({ core }: { core: OnboardingCore }) {
         </div>
       </div>
     </>
-  );
+  )
 }
 
 function Copy({ eyebrow, title }: { eyebrow: string; title: string }) {
@@ -199,7 +161,7 @@ function Copy({ eyebrow, title }: { eyebrow: string; title: string }) {
       <span className="section-copy__eyebrow">{eyebrow}</span>
       <h2>{title}</h2>
     </div>
-  );
+  )
 }
 
 function TextField({
@@ -209,11 +171,11 @@ function TextField({
   placeholder,
   type,
 }: {
-  core: OnboardingCore;
-  field: "email" | "password" | "age" | "weight_kg" | "height_cm";
-  label: string;
-  placeholder?: string;
-  type: string;
+  core: OnboardingCore
+  field: "email" | "password" | "age" | "weight_kg" | "height_cm"
+  label: string
+  placeholder?: string
+  type: string
 }) {
   return (
     <label className="field">
@@ -225,7 +187,7 @@ function TextField({
         placeholder={placeholder}
       />
     </label>
-  );
+  )
 }
 
 function TextArea({
@@ -234,10 +196,10 @@ function TextArea({
   label,
   placeholder,
 }: {
-  core: OnboardingCore;
-  field: "preferences" | "allergies" | "disliked_ingredients" | "diseases";
-  label: string;
-  placeholder: string;
+  core: OnboardingCore
+  field: "preferences" | "allergies" | "disliked_ingredients" | "diseases"
+  label: string
+  placeholder: string
 }) {
   return (
     <label className="field">
@@ -248,5 +210,5 @@ function TextArea({
         placeholder={placeholder}
       />
     </label>
-  );
+  )
 }
