@@ -3,6 +3,18 @@ const TEXT = {
   "app.attention": "Внимание",
   "error.loadTitle": "Не удалось загрузить данные",
   "error.loadHint": "Проверь backend или попробуй ещё раз.",
+  "error.signInRequired": "Введите email и пароль для входа.",
+  "error.registerRequired": "Введите email и пароль для создания плана.",
+  "error.passwordLength": "Пароль должен содержать минимум 6 символов.",
+  "error.bodyMetrics": "Заполните параметры тела, чтобы продолжить.",
+  "error.signInFailed": "Не удалось войти.",
+  "notice.signedIn": "Вход выполнен. Сгенерируйте неделю или откройте профиль.",
+  "notice.prefsSaved": "Настройки сохранены. Сгенерируйте новую неделю для применения.",
+  "notice.signedOut": "Выход выполнен.",
+  "notice.weekReady": "Ваша новая неделя готова.",
+  "notice.genTimeout": "Генерация заняла слишком много времени. Попробуйте снова.",
+  "notice.sessionExpired": "Сессия истекла. Войдите снова.",
+  "notice.genFailed": "Генерация плана не удалась.",
   "nav.primary": "Основная навигация",
   "nav.today": "Сегодня",
   "nav.week": "Неделя",
@@ -61,10 +73,8 @@ const TEXT = {
   "recipe.titleFallback": "Рецепт",
   "recipe.notAvailable": "Рецепт недоступен",
   "recipe.notAvailableSubtitle": "Не удалось найти это блюдо в текущем плане.",
-  "recipe.notAvailableCopy":
-    "Вернитесь в Сегодня или Неделю и выберите другую карточку.",
-  "recipe.subtitle":
-    "Карточка блюда с КБЖУ, ингредиентами, шагами готовки и покупками.",
+  "recipe.notAvailableCopy": "Вернитесь в Сегодня или Неделю и выберите другую карточку.",
+  "recipe.subtitle": "Карточка блюда с КБЖУ, ингредиентами, шагами готовки и покупками.",
   "recipe.anytime": "Любое время",
   "recipe.ready": "Можно готовить",
   "recipe.planControls": "Управление планом",
@@ -94,8 +104,7 @@ const TEXT = {
   "shopping.downloadPdf": "Получить список покупок в PDF",
   "shopping.loading": "Собираем список продуктов...",
   "shopping.emptyTitle": "Покупок пока нет",
-  "shopping.emptyCopy":
-    "Сгенерируйте план или откройте экран после готовности недели.",
+  "shopping.emptyCopy": "Сгенерируйте план или откройте экран после готовности недели.",
   "shopping.clearChecked": "Сбросить отметки",
   "onboarding.brandSub": "Настройка плана питания",
   "onboarding.mode.create": "Создать",
@@ -145,12 +154,10 @@ const TEXT = {
   "onboarding.allergiesPlaceholder": "орехи, молоко, яйца",
   "onboarding.dislikedPlaceholder": "брокколи, печень, лук",
   "onboarding.conditionsPlaceholder": "гастрит, диабет",
-  "empty.todaySubtitle":
-    "Здесь появится дневной центр питания после онбординга.",
+  "empty.todaySubtitle": "Здесь появится дневной центр питания после онбординга.",
   "empty.noWeek": "Нет активной недели",
   "empty.title": "Сгенерируйте первый план на 7 дней",
-  "empty.copy":
-    "Mealy подготовит блюда, неделю, рецепты и действия плана на основе профиля.",
+  "empty.copy": "Mealy подготовит блюда, неделю, рецепты и действия плана на основе профиля.",
   "empty.previewToday": "Ближайший приём пищи и прогресс дня",
   "empty.previewWeek": "Семь запланированных дней",
   "empty.actions": "Действия",
@@ -158,8 +165,7 @@ const TEXT = {
   "empty.start": "Начать онбординг",
   "empty.generate": "Сгенерировать первую неделю",
   "profile.title": "Профиль",
-  "profile.subtitle":
-    "Измените параметры питания для следующей сгенерированной недели.",
+  "profile.subtitle": "Измените параметры питания для следующей сгенерированной недели.",
   "profile.body": "Тело",
   "profile.coreMeasurements": "Основные параметры",
   "profile.restrictions": "Ограничения",
@@ -168,12 +174,10 @@ const TEXT = {
   "profile.saving": "Сохраняем...",
   "profile.signOut": "Выйти",
   "profile.planningSection": "Параметры планирования",
-  "profile.planningDesc":
-    "Эти значения влияют на каждую сгенерированную неделю.",
+  "profile.planningDesc": "Эти значения влияют на каждую сгенерированную неделю.",
   "generating.eyebrow": "ИИ составляет план",
   "generating.title": "Составляем вашу неделю",
-  "generating.statusPending":
-    "Создаём профиль питания и ставим план в очередь.",
+  "generating.statusPending": "Создаём профиль питания и ставим план в очередь.",
   "generating.statusGenerating":
     "Подбираем рецепты, балансируем калории, формируем итоговую неделю.",
   "generating.statusReady": "Ваша неделя почти готова.",
@@ -189,8 +193,7 @@ const TEXT = {
   "observability.eyebrow.generation": "Статус в реальном времени",
   "observability.eyebrow.result": "Проверка баланса",
   "observability.loading": "Загружаем диагностику генерации...",
-  "observability.summaryHint":
-    "Калории, макросы и ограничения проверяются до показа плана.",
+  "observability.summaryHint": "Калории, макросы и ограничения проверяются до показа плана.",
   "observability.summary.ready": "План собран и готов к использованию.",
   "observability.summary.progress": "Составляем вашу неделю.",
   "observability.summary.active": "Текущий этап: {{step}}.",
@@ -215,27 +218,25 @@ const TEXT = {
   "observability.message.catalog": "Рецепты подобраны под ваши ограничения.",
   "observability.message.planner": "Недельный ритм приёмов пищи собран.",
   "observability.message.validation": "Калории и макросы проверены.",
-  "observability.message.context":
-    "Учтены ограничения профиля и подходящие рецепты.",
+  "observability.message.context": "Учтены ограничения профиля и подходящие рецепты.",
   "observability.message.generate": "Недельный план сформирован.",
   "observability.message.validate": "Калории по дням сверены с целью.",
-  "observability.message.reflection":
-    "Показаны только безопасные итоговые показатели.",
+  "observability.message.reflection": "Показаны только безопасные итоговые показатели.",
   "observability.day": "День {{count}}",
   "observability.deviation": "Отклонение {{kcal}} ккал ({{pct}}%)",
   "observability.withinTarget": "В пределах цели",
   "observability.needsReview": "Нужна проверка",
-} as const;
+} as const
 
-export type TextKey = keyof typeof TEXT;
+export type TextKey = keyof typeof TEXT
 
-export function text(key: TextKey, values?: Record<string, string | number>) {
-  return Object.entries(values ?? {}).reduce(
+export function text(key: TextKey, values?: Record<string, string | number>): string {
+  return Object.entries(values ?? {}).reduce<string>(
     (result, [name, value]) => result.replaceAll(`{{${name}}}`, String(value)),
     TEXT[key],
-  );
+  )
 }
 
 export function useText() {
-  return { t: text };
+  return { t: text }
 }
